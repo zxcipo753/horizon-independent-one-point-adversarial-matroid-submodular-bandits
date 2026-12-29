@@ -1,6 +1,6 @@
 # Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids
 
-Qian Peng and Peiwei Wu · December 29, 2026 · v1.1.0
+Qian Peng and Peiwei Wu · December 29, 2026 · v1.1.1
 
 [Paper](main.pdf) · [LaTeX source](main.tex) · [Verifier](verify.py) · [Repository](https://github.com/zxcipo753/horizon-independent-one-point-adversarial-matroid-submodular-bandits) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.25750041)
 

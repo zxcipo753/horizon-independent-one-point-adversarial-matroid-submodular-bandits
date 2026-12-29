@@ -197,14 +197,16 @@ limitations of the comparison from information bounds on the game.
 Wan et al.~\cite{partition} obtained $O(T^{2/3}\log T)$ dependence for
 partition matroids. The offline Poisson base walk of Ganz Rozenman
 et al.~\cite{poisson} inspired the exchange approach to general matroids.
-Wan and Zhang~\cite[Section~4]{wz} developed balanced fractional
-exchanges and a feasible leave-one-out estimator. Their Theorem~5.11
+Wan and Zhang~\cite[Section~4 and Sections~5.1--5.2]{wz} developed balanced
+fractional exchanges and a feasible leave-one-out estimator for normalized
+monotone rewards. Their Theorem~5.11
 and equation~(5.21) give
 $\widetilde O(n^{1/3}k^{2/3}T^{2/3})$ expected $\alpha$-regret with
 one feasible observation per round.
 
 Under a cardinality constraint, Nikolaou and Terzi~\cite[Theorem~5]{nt}
-obtained $O(k\sqrt{nT\log(n/k)})$ for $2\le k<n$ and posed the
+obtained $O(k\sqrt{nT\log(n/k)})$ for normalized monotone rewards with
+$2\le k<n$ and posed the
 general-matroid extension in Section~7. A sampler that enforces only
 cardinality can select both members of a parallel pair.
 Discarding a fixed fraction of the value to restore feasibility would
@@ -287,6 +289,15 @@ Lemmas~\ref{lem:probe}--\ref{lem:grid} and Proposition~\ref{prop:anytime}.
 It requires a different second-moment estimate because singling out
 an element can increase reward. All ingredients of our bounds are proved
 here. No theorem from a 2025--2026 preprint is used as a premise.
+
+\paragraph{Version history.}
+The \href{https://doi.org/10.5281/zenodo.25750042}{first version
+(v1.0.0)} of this paper established the monotone guarantees, including
+the Euclidean variant and the simultaneous bounds now in
+Sections~\ref{sec:euclidean} and~\ref{sec:adaptive}.
+The non-monotone extension in Sections~\ref{sec:nm}--\ref{sec:obstacles}
+first appeared in v1.1.0; it adapts the probe, shifted logarithmic
+update, finite sampling, and stopping argument of v1.0.0.
 
 \section{A finite exchange walk and its comparison}\label{sec:comparison}
 
@@ -1624,8 +1635,12 @@ Since $\sum_i\omega_i\le1$ and $Z\ge1$, we have $0<M_0\le2$.
 Normalize the field masses by their own sum to choose the type.
 A trajectory term uses $W=B_{i-1}$ in \eqref{eq:trajfield}.
 A restriction term uses $W=X$ and chooses the exchange or deletion
-part with probabilities $a_i,b_i$. For a dummy or a column outside
-the support take $a=0$, $S=\varnothing$. This proves the representation
+part with probabilities $a_i,b_i$. For dummies, suppressed trajectory
+columns, exchange columns outside $H_i$, and deletion columns outside
+$D_i$, take $a=0$ and $S=\varnothing$. Otherwise use the marginal and
+gate specified for that type, including the fallback row when $x_j=0$;
+the condition $S\subseteq W-j$ allows $j\notin W$. This proves the
+representation
 \eqref{eq:nmfield}, including the common law of $W$.
 
 \section{Omission probabilities and the factor 0.4021}\label{sec:omission}
