@@ -1,0 +1,1235 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids},
+  pdfauthor={Qian Peng and Peiwei Wu}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Et}{\mathbb{E}_t^\circ}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\I}{\mathcal{I}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\kl}{\operatorname{kl}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\raggedbottom
+
+\title{Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids}
+\author{Qian Peng\thanks{Corresponding author. Email: \texttt{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+On each round a learner plays one independent set of a rank-$k$ matroid on
+$n$ elements and observes only the reward it earns. For monotone submodular
+rewards on the full power set, fixed by an oblivious adversary, we give an
+oracle-polynomial algorithm whose signed expected $(1-1/e)$-regret is
+$O(\min\{T,(nk^2)^{1/3}T^{2/3},n^3k^2\})$. The same run gives
+$O(nk\sqrt T)$ and requires no knowledge of $T$. A finite exchange walk
+preserves the learner's inclusion probabilities. Keeping a diagonal exchange
+as a self-loop while discounting its contribution to the comparator yields
+a quantitative gain. This gain and the reward of a single feasible probe
+cover both exploration and learning. A Euclidean variant attains the larger
+factor $(1+1/(64n))(1-1/e)$ with regret at most $20000kn^4+1$.
+We characterize the fixed matroids with zero minimax regret and prove a
+lower bound of order $\min\{T,(n-k)\min(k,n-k)\}$ on partition matroids.
+This settles the horizon dependence at fixed dimension. The optimal joint
+dependence on dimension and horizon remains open.
+\end{abstract}
+
+\section{Introduction}
+
+How much must a learner forgo to discover which feasible sets are valuable?
+For example, suppose a portfolio may contain at most one item from each
+of several classes. A trial reveals the total benefit of the chosen items.
+It gives no information about how that benefit splits among them, and a
+pair from the same class cannot be tested together. Under diminishing
+returns even the value of a feasible insertion depends on its context.
+The difficulty is to use a trial both to earn reward and to compare the
+current portfolio with a fixed alternative.
+
+We study this question for arbitrary matroids at the approximation factor
+$\alpha=1-1/e$. Discounting the comparator changes the role of exploration.
+If both a trial and the best action have large value, a trial can leave
+a surplus relative to the discounted benchmark. If the values are small,
+the cost of updating the decision must also be small. We give a single
+sampling rule and a corresponding online update that exploit this
+distinction. At fixed dimension the expected cumulative shortfall is
+bounded uniformly in time.
+
+\subsection{Model and statements}
+
+Let $M=(E,\I)$ have $n$ elements, rank $k$, rank function $r$ and base
+family $\B$. The learner has an independence oracle. An oblivious
+adversary fixes the sequence $f_t:2^E\to[0,1]$ before play. For
+$U\subseteq V\subseteq E$ and $j\notin V$ we assume
+\[
+ f_t(U)\le f_t(V),\qquad
+ f_t(U+j)-f_t(U)\ge f_t(V+j)-f_t(V),
+\]
+where $+j$ denotes adjoining $j$ and $-i$ denotes deletion. Both
+conditions hold on the full power set, including dependent sets.
+The value $f_t(\varnothing)$ may be positive. On round $t$ the learner
+selects one $S_t\in\I$, earns $Y_t=f_t(S_t)$ and observes only this
+scalar. A trial can be a proper subset of a base, including the empty
+set. There are no additional reward queries.
+
+For $0\le\beta\le1$ define the \emph{signed} regret by
+\begin{equation}\label{eq:reg}
+ \opt_T=\max_{O\in\I}\sum_{t=1}^T f_t(O),\qquad
+ R_\beta(T)=\beta\opt_T-\sum_{t=1}^T Y_t .
+\end{equation}
+The discount applies once to the return of the best fixed set. We bound
+$\E R_\alpha(T)$ at the exact factor $\alpha$, without taking a positive
+part. A negative value is possible. Every independent set extends to a
+base, so monotonicity allows us to maximize over $\B$.
+
+\begin{theorem}[Scheduled exploration]\label{thm:main}
+Suppose $1\le k\le n$. Put $h=1/(1024n)$ and $A_*=nk^2$.
+One randomized algorithm, run without knowing the horizon, satisfies
+for every oblivious sequence and every $T\ge1$
+\begin{equation}\label{eq:main}
+ \E R_{(1+h)\alpha}(T)
+ \le \min\bigl\{T,\ 4100 A_*^{1/3}T^{2/3}+1,\ 1030 A_*/h^2+1\bigr\}.
+\end{equation}
+With a constant probe probability $h$ the last bound becomes
+$1024 A_*/h^2+1$. Both algorithms use polynomially many independence
+queries, bit operations and random bits per round in $n$ and
+$\log(t+1)$, allowing exact comparison of the earned real scalar with a
+dyadic rational. For rational feedback one adds the input and comparison
+cost of the scalar.
+\end{theorem}
+
+In particular, $\E R_\alpha(T)\le\E R_{(1+h)\alpha}(T)$. The last term
+in \eqref{eq:main} is $O(n^3k^2)$. The two nontrivial bounds hold on the
+same run, so interpolating their nonconstant parts also gives
+$O(nk\sqrt T)$, since
+\[
+ \big(A_*^{1/3}T^{2/3}\big)^{3/4}
+ \big(A_*/h^2\big)^{1/4}=\sqrt{A_*T/h}=32nk\sqrt T .
+\]
+Appendix~\ref{sec:euclidean} gives a simpler Euclidean update with
+$\E R_{(1+1/(64n))\alpha}(T)\le 20000kn^4+1$. The improvements over
+$\alpha$ in both statements are $O(1/n)$ and vanish with the dimension.
+The polynomial bounds on oracle work have large constants.
+Appendix~\ref{sec:adaptive} treats nonanticipating adversaries separately.
+
+For a fixed matroid let
+$V_M(T)=\inf_{\mathcal A}\sup_{f_{1:T}}\E_{\mathcal A}R_\alpha(T)$,
+with the supremum over deterministic oblivious sequences and the infimum
+over all randomized learners in the feedback model. Write $E_+$ for
+the set of nonloops.
+
+\begin{theorem}[Horizon dichotomy and lower bound]\label{thm:lower}
+If $E_+\ne\varnothing$, put
+\[
+ p_*=\min_{\varnothing\ne D\subseteq E_+}\frac{r(D)}{|D|}.
+\]
+Then $V_M(1)=(\alpha-p_*)_+$. For every $T\ge1$, $V_M(T)=0$ if
+$p_*\ge\alpha$, and $V_M(T)=\Theta_M(1)$ otherwise. Rank zero also
+gives value zero.
+
+For every $1\le k<n$ there is a loopless rank-$k$ partition matroid on
+$n$ elements for which, at every $T\ge1$,
+\begin{equation}\label{eq:lower}
+ V_M(T)\ \ge\ \frac{1}{65536}\min\{T,(n-k)\min(k,n-k)\}.
+\end{equation}
+The lower bound holds with normalized binary rewards.
+\end{theorem}
+
+Thus for fixed $1\le k<n$ the maximum of $V_M(T)$ over rank-$k$
+matroids on $n$ elements is $\Theta_{n,k}(1)$. The distinction between
+fixed and growing dimension is material. At $n=2k$ the long-horizon
+upper and lower bounds have orders $k^5$ and $k^2$, respectively.
+Taking $k=\lceil T^{1/3}\rceil$ in \eqref{eq:lower} already produces
+$\Omega(T^{2/3})$ along a sequence of growing problems. The optimal
+joint dependence on $n,k,T$ is open.
+
+\subsection{Prior work and the remaining obstacle}
+
+Wan et al.~\cite{partition} obtained $O(T^{2/3}\log T)$ dependence for
+partition matroids. The offline Poisson base walk of Ganz Rozenman
+et al.~\cite{poisson} inspired the exchange approach to general matroids.
+Wan and Zhang~\cite[Section~4]{wz} developed balanced fractional
+exchanges and a feasible leave-one-out estimator. Their Theorem~5.11
+and equation~(5.21) give
+$\widetilde O(n^{1/3}k^{2/3}T^{2/3})$ expected $\alpha$-regret with
+one feasible observation per round.
+
+Under a cardinality constraint, Nikolaou and Terzi~\cite[Theorem~5]{nt}
+obtained $O(k\sqrt{nT\log(n/k)})$ for $2\le k<n$ and posed the
+general-matroid extension in Section~7. A sampler that enforces only
+cardinality can select both members of a parallel pair.
+Discarding a fixed fraction of the value to restore feasibility would
+change the target factor.
+
+The closest comparison is with Quinn and Aggarwal~\cite{qa}. Their
+Theorem~5.4(2) already gives a horizon-independent cap of order
+$(n-k)k^3$ for monotone rewards under a cardinality constraint
+($2\le k\le n$). For a general matroid their Theorem~5.7 gives
+$7(4Nk^2)^{1/3}T^{2/3}+1$ in the absence of feedback bias,
+where $N=n+k$ after padding. Their general method uses earned probe
+reward to pay for learning and gives horizon-independent bounds with
+a relative loss in the benchmark. At the monotone matroid endpoint,
+the coefficient in their equation~(47) on normalized rewards is
+$1/e+(1-2/e)=\alpha$. Thus there is no room there to take a fixed
+relative loss while retaining the target.
+
+We use specific ingredients from these works. Balanced exchanges in
+\cite{wz} allow self-loops. Equations~(43)--(45) and the sampling rule
+following Lemma~5.6 of \cite{qa} give normalized exchange columns, the
+diagonal multiplier and a signed feasible probe. The Poisson process
+in that comparison can delete a real element on a diagonal event.
+Appendix~G, Lemma~G.1 of \cite{qa} separately analyzes a finite averaged
+chain with self-loops. We build on these results, including the use of
+probe rewards to absorb learning costs, and use standard one-sign
+estimation and inverse-probability sampling. Section~\ref{sec:probe}
+recalls the circuit obstruction from \cite[Example~4.4]{qa}.
+
+\paragraph{The comparison used here.}
+Our contribution is to combine these ingredients as follows.
+We start the walk with the exact inclusion probabilities of the current
+decision. A proposed exchange of an element for itself leaves the base
+intact. When comparing with a thinned base, we still discount that
+element's marginal by its probability of absence. The difference yields
+an integrated diagonal term $H$. If $B$ is the expected base reward,
+$b=f(\varnothing)$ and $W$ is the sum of the singleton values, we prove
+\[
+ H+w(0)b\ \ge\ B^2/(9W) \qquad (W>0)
+\]
+for the weight $w$ in Section~\ref{sec:comparison}. The exact marginals
+cancel a potentially large inverse inclusion probability in this bound.
+After completing a square we can reserve a fixed fraction of the base
+reward at the price of a small multiple of $W$. A positive probe always
+contains the sampled element, even if the update is suppressed. Its
+reward covers that singleton cost and the cost of learning
+simultaneously. This combination yields the horizon-independent bound
+at the exact factor.
+
+\section{A finite exchange walk and its comparison}\label{sec:comparison}
+
+We first prove a one-round inequality shared by the two algorithms.
+All expectations in this section refer to ideal sampling at a fixed state
+and a fixed reward $f$. Section~\ref{sec:precision} implements the draws
+with finitely many random bits.
+
+Delete loops by singleton independence tests. Restriction to the remaining
+set preserves the rank, the available actions and all their rewards.
+We use $n$ for the remaining size in the algorithms. A smaller $n$
+strengthens the factors and decreases the displayed upper bounds, so the
+statements follow also for the original size. At rank zero the only play is
+$\varnothing$, and the regret is nonpositive. Henceforth $k\ge1$.
+
+\subsection{The state and the transition}
+
+Write $P=\operatorname{conv}\{\1_C:C\in\B\}$. A state consists of a point
+$x\in P$ and an explicit distribution $\nu$ on a polynomial list of bases
+with mean incidence vector $x$. Initially the list contains any one
+greedily constructed base. We use the matroid axioms of heredity and
+augmentation. The latter permits augmenting a smaller independent set
+by a member of any larger independent set. In particular every maximal
+independent set in a restriction has the rank of that restriction.
+
+\begin{lemma}[Oracle operations]\label{lem:oracle}
+A linear form of either sign can be optimized over $P$ by a greedy scan.
+For any two bases $A,C$ one can bijectively match columns $j\in C$ to
+rows $i\in A$ so that $A-i+j$ is a base. Every common element matches
+itself. A matching needs at most $k^2$ independence tests and polynomial
+additional work.
+\end{lemma}
+\begin{proof}
+For maximization, scan elements in decreasing weight order, accepting
+each independent addition. In each prefix the accepted set is maximal,
+so its size dominates the prefix count of every base. The weight of a
+base equals $k$ times the final weight plus the proper prefix counts
+multiplied by the corresponding successive weight drops and summed.
+All drops are nonnegative. This proves optimality even for signed weights.
+Negating weights handles minimization.
+
+For the matching join $j$ to $i$ when the set after deletion and insertion
+has size $k$ and is independent. The size test forces $i=j$ for a common
+element. If some $U\subseteq C$ has a neighborhood $V\subseteq A$ of size
+less than $|U|$, augmentation gives $j\in U\setminus V$ with $V+j$
+independent. Then $j\notin A$. Extend $V+j$ to rank $k$ using elements
+of $A$. The omitted row in $A\setminus V$ must be a neighbor of $j$,
+a contradiction. Starting from an unmatched column, follow edges to
+rows and matched edges back to columns. If no free row is reached, the
+reached columns include the unmatched start and the partners of every
+reached row, contradicting the neighborhood inequality. Flipping the
+edges along an augmenting path increases the matching size by one.
+\end{proof}
+
+Only exchanges from $A$ are required. Fix deterministic tie breaking.
+Average the matching matrices over $C\sim\nu$ to obtain the balanced
+exchange matrix $Q_A$ of \cite[Section~4]{wz}, with
+\[
+ \sum_j Q_A(i,j)=1,\qquad \sum_{i\in A} Q_A(i,j)=x_j .
+\]
+For $x_j>0$ put $\pi_A(i\mid j)=Q_A(i,j)/x_j$. To draw this row,
+renormalize the list weights on bases containing $j$ and find the matched
+partner. This avoids rejection sampling on a rare column. For $x_j=0$
+extend the nonloop $j$ greedily to a base and use its matched row.
+In all cases $x_j\pi_A(i\mid j)=Q_A(i,j)$ and $j\in A$ forces $i=j$.
+
+Start $A_0\sim\nu$. Given the current base $A$, draw a fresh $C\sim\nu$
+and a uniform row of its matching with $A$. The resulting pair has law
+$Q_A/k$. Set $A'=A-i+j$, keeping $A$ unchanged on the diagonal. Then
+\begin{equation}\label{eq:invariant}
+ \E[\1_{A'}\mid A]=(1-1/k)\1_A+x/k,\qquad
+ \E\1_{A_\ell}=x \quad(\ell\ge0).
+\end{equation}
+The second assertion follows by induction from the initial law.
+For a positive integer $L$, take $A=A_J$ at an independent uniform
+index $J\in\{0,\ldots,L-1\}$. The learner simulates only $J$ steps.
+We use the complete walk through $A_L$ in the analysis.
+
+\begin{remark}[Why an endpoint term is needed]\label{rem:endpoint}
+On the uniform rank-two matroid on four elements, let $\nu$ give mass
+$1/2$ each to $\{1,2\}$ and $\{3,4\}$. After one step the base contains
+one element from each pair with probability $1/2$. The probability of
+hitting $\{1,2\}$ rises from $1/2$ to $3/4$, although every inclusion
+probability remains $1/2$. After independent retention with probability
+$s$, the increase in the hit probability is $s^2/4$. We will average a
+finite sequence of increments to control precisely this change of law.
+\end{remark}
+
+\subsection{Thinning and the diagonal}
+
+Use the notation
+\[
+ b=f(\varnothing),\quad f_j=f(\{j\}),\quad d_j=f_j-b,\quad
+ W=\sum_j f_j,\quad B=\E f(A),\quad M_x=\sum_j x_jd_j .
+\]
+Adding elements one by one gives $0\le f(S)-b\le\sum_{j\in S}d_j$
+and hence $f(S)\le W$. Also $M_x\le\min\{W,k(B-b)\}$, since
+$d_j\le f(A)-b$ for $j\in A$ and \eqref{eq:invariant} holds.
+
+Write $sC$ for a random subset of $C$ obtained by independent retention
+with probability $s$. For a feasible exchange define
+\begin{align*}
+ F_C(s)&=\E f(sC), & \bar F(s)&=\E F_A(s),\\
+ I_{ij}(A,s)&=\E_{R\sim s(A-i)}[f(R+j)-f(R)], &
+ D_i(A,s)&=I_{ii}(A,s).
+\end{align*}
+The expectation is affine in each individual retention probability.
+Differentiating along the common parameter and conditioning on the
+one differing coin, respectively, gives
+\begin{equation}\label{eq:swap}
+ F'_A(s)=\sum_{i\in A}D_i(A,s),\qquad
+ F_{A-i+j}(s)-F_A(s)=s\big(I_{ij}(A,s)-D_i(A,s)\big).
+\end{equation}
+For the comparator use the normalized columns and multiplier from
+\cite[(43)--(45)]{qa},
+\[
+ I_j(A,s)=\sum_i\pi_A(i\mid j)I_{ij}(A,s),\qquad
+ v_j(A,s)=(1-s\1_{\{j\in A\}})I_j(A,s),
+\]
+where the sum uses only supported rows. For a base $O$ put $u=\1_O$.
+Then
+\begin{equation}\label{eq:comp}
+ f(O)\le F_A(s)+\ip{u}{v(A,s)} .
+\end{equation}
+Indeed, add $O$ to $sA$. The sum of the individual gains at $sA$
+dominates the gain of the union by diminishing returns, and the union
+has value at least $f(O)$. For $j\in A$ the expected gain is exactly
+$(1-s)D_j$, since it vanishes when $j$ is retained. For $j\notin A$
+deleting a row before insertion can only increase the marginal.
+The union may be dependent and enters only this argument.
+
+Fix $0<\epsilon<1$. Choose the least $m\ge1$ with
+$1/(m+1)!\le\epsilon$ and let
+\[
+ P_m(s)=\sum_{\ell=0}^m\frac{s^\ell}{\ell!},\qquad
+ w(s)=\frac{P_m(s)}{P_m(1)},\qquad \rho=\int_0^1 w(s)\,ds .
+\]
+We have $1/3\le w\le1$, $w(1)=1$ and
+$w-w'=s^m/(m!P_m(1))\ge0$, with integral at most $\epsilon$.
+Since $e^{-s}w(s)$ is nonincreasing, $w(s)\ge e^{s-1}$, so
+$\rho\ge\alpha$. The direction is important because even a small fixed
+loss in the coefficient could accumulate linearly in time. Here and
+below $8/3<e<3$ follows from the factorial series and a geometric tail.
+
+Define the comparison vector, diagonal contribution and endpoint by
+\begin{align}
+ g&=\int_0^1w(s)\E v(A,s)\,ds,\qquad
+ H=\E\sum_{j\in A}x_j\int_0^1s w(s)D_j(A,s)\,ds,\label{eq:g}\\
+ \Delta&=\frac{k}{L}\int_0^1\frac{w(s)}s
+      \E\big[F_{A_L}(s)-F_{A_0}(s)\big]\,ds .\label{eq:delta}
+\end{align}
+
+\begin{lemma}[Finite comparison]\label{lem:common}
+We have $|\Delta|\le kM_x/L$ and
+\begin{align}
+ \ip{x}{g}&=\int_0^1 w(s)\bar F'(s)\,ds+\Delta-H,\label{eq:drift}\\
+ \rho f(O)&\le(1+\epsilon)B+\ip{u-x}{g}+\Delta-H-w(0)b .
+ \label{eq:basic}
+\end{align}
+\end{lemma}
+\begin{proof}
+For each endpoint $C=A_0,A_L$ the mean $\E F_C(s)$ lies in
+$[b,b+sM_x]$ by \eqref{eq:invariant} and the singleton bound.
+This removes the apparent singularity at zero and bounds $\Delta$.
+Average \eqref{eq:swap} under $Q_A/k$. For $s>0$ the row sums recover
+the derivative and the column sums recover the undiscounted insertions,
+so
+\[
+ \frac{k}{s}\E[F_{A'}(s)-F_A(s)\mid A]
+   =\ip{x}{v(A,s)}+s\sum_{j\in A}x_jD_j(A,s)-F'_A(s).
+\]
+The middle term restores the part discounted in $v_j$ on a self-loop.
+Averaging the left side over $J$ telescopes. Integrating against $w$
+now gives \eqref{eq:drift}. Average and integrate \eqref{eq:comp},
+split $u=(u-x)+x$, and substitute \eqref{eq:drift}. Integration by
+parts gives
+\[
+ \int_0^1 w(\bar F+\bar F')\,ds
+ = B-w(0)b+\int_0^1(w-w')\bar F\,ds
+ \le (1+\epsilon)B-w(0)b ,
+\]
+since $\bar F(s)\le B$ by monotonicity. This proves \eqref{eq:basic}.
+\end{proof}
+
+\subsection{A quantitative diagonal bound}
+
+A lower bound proportional to $B$ alone cannot hold. On a two-element
+rank-one matroid take $x=(p,1-p)$ and pay one for the presence of the
+first element. Then $B=p$, $W=1$ and $H=p^2\int_0^1 sw(s)\,ds\le p^2/2$.
+The quadratic dependence suggested by this example suffices.
+
+\begin{lemma}[Retained diagonal]\label{lem:quadratic}
+For $W>0$,
+\begin{equation}\label{eq:quad}
+ H+w(0)b\ \ge\ \frac{(B-b)^2}{6W}+\frac{b^2}{3W}
+             \ \ge\ \frac{B^2}{9W}.
+\end{equation}
+If $W=0$, the function is identically zero.
+\end{lemma}
+\begin{proof}
+For $j\in A$ define $m_j(A)=\int_0^1D_j(A,s)\,ds$.
+By \eqref{eq:swap}, $\sum_{j\in A}m_j(A)=f(A)-b$.
+A function $0\le D\le c$ of integral $m'$ on $[0,1]$, with $c>0$,
+has first moment at least $(m')^2/(2c)$. Indeed, put $z=m'/c$ and
+integrate the nonnegative product
+$(s-z)(D(s)-c\1_{\{s\le z\}})$. The terms multiplied by $z$ cancel
+because the two functions have equal mass.
+
+Since $0\le D_j\le d_j\le f_j$ and $w\ge1/3$, this gives
+\[
+ 6H\ \ge\ \E\sum_{j\in A:f_j>0}\frac{x_j m_j(A)^2}{f_j}.
+\]
+Regardless of the dependence between the elements of $A$, the exact
+marginals give the cancellation
+\[
+ \E\sum_{j\in A:x_j>0}\frac{f_j}{x_j}
+   =\sum_{j:x_j>0} f_j\le W .
+\]
+Coordinates of zero inclusion probability never occur, and $f_j=0$
+implies $m_j(A)=0$. Applying Cauchy--Schwarz to the joint sum and
+expectation yields $(B-b)^2\le6HW$. Now $w(0)b\ge b^2/(3W)$ since
+$b\le W$. A second Cauchy--Schwarz inequality with weights $6,3$
+proves \eqref{eq:quad}. The case $W=0$ follows from $f(S)\le W$.
+\end{proof}
+
+The empty-set term matters. For $f\equiv1$ every derivative vanishes,
+so $H=0$ despite $B=1$. The scale of \eqref{eq:quad} is also attained
+up to constants. On a uniform matroid with $x_j=k/n$ and
+$f(S)=\1_{\{S\ne\varnothing\}}$, we have $B=1$, $W=n$ and
+\[
+ H=\frac{k^2}{n}\int_0^1 sw(s)(1-s)^{k-1}\,ds
+ \ \in\ \left[\frac{k}{3n(k+1)},\frac{k}{n(k+1)}\right].
+\]
+This tests the diagonal estimate alone. The final dimension dependence
+of regret may allow improvement.
+
+\section{One observation for comparison and learning}\label{sec:probe}
+
+The vector $g$ is defined through feasible exchanges. A general
+multilinear gradient would be inaccessible. In the two-element case of
+the circuit example of \cite[Example~4.4]{qa}, the functions $|S|/2$
+and $\1_{\{S\ne\varnothing\}}/2$ agree on every independent set of the
+rank-one matroid. Their multilinear extensions differ by $x_1x_2/2$,
+whose derivative along $(1,-1)$ at $(1/3,2/3)$ is $1/6$. A feasible
+observation cannot distinguish the two functions. We need only the
+linear comparison in \eqref{eq:basic}.
+
+\subsection{A common sampling rule}
+
+Fix a probe probability $0<q\le1$, column probabilities $p_j>0$ summing
+to one and a multiplier $c>0$. Write $\Et$ for the ideal conditional
+expectation given the past and $f_t$, starting from the actual stored
+state $(x_t,\nu_t)$. In one round abbreviate $x=x_t$ and $f=f_t$.
+
+\begin{enumerate}
+\item Draw $A$ by the walk of Section~\ref{sec:comparison}. With
+probability $1-q$ play $A$, earn $Y_t$, set $P_t=0$, $G_t=0$ and
+keep the state.
+\item With probability $q$ probe instead. Draw $j\sim p$ independently
+of $A$ and $i\sim\pi_A(\cdot\mid j)$. Consider the $k-1$ elements of
+$A-i$ and one marker. Sample a subset of these $k$ positions according
+to the following law. Each particular subset of size $\ell$ has mass
+\begin{equation}\label{eq:mass}
+ b_\ell=\frac{1}{\rho}\int_0^1 w(s)s^\ell(1-s)^{k-\ell}\,ds
+ =\frac{1}{\rho P_m(1)}\sum_{a=0}^m
+ \frac{(\ell+a)!(k-\ell)!}{a!(k+a+1)!}.
+\end{equation}
+Let $R$ consist of the sampled real elements. Put $D_0=0$ if
+$j\in A$ and the marker was sampled, and $D_0=1$ otherwise.
+\item Draw an independent fair sign $\sigma$. On the positive sign
+play $R+j$ and on the negative sign play $R$. Earn and observe only
+the resulting $Y_t$. Draw an internal bit $Z$ of conditional mean
+$Y_t$ and set
+\begin{equation}\label{eq:estimate}
+ P_t=Z,\qquad G_t=\frac{2c\rho}{q p_j}\,\sigma D_0 Z\,\mathbf e_j ,
+\end{equation}
+where $\mathbf e_j$ is the $j$th unit vector. Apply the specified
+online update only for $G_t\ne0$. Otherwise keep the state.
+\end{enumerate}
+
+Both candidates on a probe are subsets of the base $A-i+j$. In
+particular a positive probe includes $j$ even if $D_0=0$.
+The bit $Z$ is generated locally after the observation. It determines
+the update, while the learner keeps all of $Y_t$. The quantities $B$,
+$W$, $H$, $g$ and $\Delta$ are used only in the proof.
+
+Repeated integration by parts gives the factorial formula in
+\eqref{eq:mass}. The binomial theorem gives
+$\sum_{\ell=0}^k\binom{k}{\ell}b_\ell=1$. Draw the size with these
+probabilities, then a uniform subset of that size by using at each
+position the remaining quota divided by the remaining number of
+positions. For analysis this is equivalent to drawing $s$ with density
+$w/\rho$ and retaining the $k$ positions independently conditional on $s$.
+
+\begin{lemma}[Probe identities]\label{lem:probe}
+Let $Q$ denote the ideal mean payoff conditional on probing, averaged
+also over $A$. Then
+\begin{equation}\label{eq:means}
+ \Et G_t=cg,\qquad \Et P_t=qQ,\qquad
+ \Et Y_t=(1-q)B+qQ,\qquad Q\ge\tfrac12\sum_j p_j f_j .
+\end{equation}
+\end{lemma}
+\begin{proof}
+On a probe, conditional on $A,i,j,R,D_0$, averaging the sign and the
+bit gives
+\[
+ \Et[2\sigma D_0 Z\mid A,i,j,R,D_0,\text{probe}]
+       =D_0\big(f(R+j)-f(R)\big).
+\]
+Conditional on $s,A,i,j$, the marker is independent of $R$ and
+$D_0$ has mean $1-s\1_{\{j\in A\}}$. Averaging over the row, the
+retention parameter and $A$, and canceling $qp_j$ in
+\eqref{eq:estimate}, gives $cg$. The next two identities follow by
+conditioning on the probe decision. On the positive sign the payoff is
+at least $f_j$ by monotonicity, which proves the last assertion.
+\end{proof}
+
+\subsection{Reserving part of the probe reward}\label{sec:reserve}
+
+For the scheduled algorithm, use
+\begin{equation}\label{eq:parameters}
+ \epsilon=h,\quad L=64kn/h,\quad c=1+h,\qquad
+ a=k/n,\quad z_j=a+x_j,\quad p_j=z_j/(2k).
+\end{equation}
+Thus $\sum_jp_j=1$ and $p_j\ge1/(2n)$. We choose these probabilities
+to cancel the local coordinate scale $z_j$ in the update below.
+By \eqref{eq:quad} and completion of a square,
+\[
+ H+w(0)b\ge 4hB-36h^2W .
+\]
+For $W>0$ the difference between $B^2/(9W)$ and the right side is
+$(B-18hW)^2/(9W)$. For $W=0$ both sides vanish. Since
+$k/L+36h^2=(16+36)h/(1024n)\le h/(16n)$, Lemma~\ref{lem:common} implies
+\begin{equation}\label{eq:prepay}
+ \alpha f(O)\le (1-3h)B+\ip{u-x}{g}+\frac{hW}{16n}.
+\end{equation}
+The last term is at most $hQ/4$ by \eqref{eq:means}. Multiplying
+by $c$ and using $c(1-3h)\le1-2h$ and $c\le2$ yields
+\begin{equation}\label{eq:pay}
+ c\alpha f(O)\le (1-2h)B+\tfrac h2 Q+\Et\ip{u-x}{G_t}.
+\end{equation}
+In particular, whenever $q\ge h$, at most half the expected probe
+revenue $qQ$ is needed here. We next bound the learning cost by a
+quarter of that same revenue.
+
+\section{The scheduled algorithm}\label{sec:schedule}
+
+Use \eqref{eq:parameters} in the sampling rule. For $t\ge1$ put
+\begin{equation}\label{eq:schedule}
+ q_t^0=\max\{2^{-j}:j=1,2,\ldots,\ t\,2^{-3j}\le A_*\},\quad
+ q_t=\max\{h,q_t^0\},\quad \eta_t=\frac{q_t^2}{512k^2}.
+\end{equation}
+Both sequences $q_t,\eta_t$ are nonincreasing. Early in the run a
+larger $q_t$ permits a larger learning rate. Once $q_t=h$ the
+comparison in \eqref{eq:pay} covers the entire subsequent exploration
+cost. The constant variant uses $q_t=h$ from the start.
+Each round draws a fresh base from the walk started at the stored list,
+uses the single play in Section~\ref{sec:probe} with $q=q_t$, and
+replaces the list by the one computed below if $G_t\ne0$.
+
+\subsection{A shifted logarithmic potential}
+
+Define $\psi(x)=-\sum_j\log(a+x_j)$, with $a=k/n$. Its divergence is
+\[
+ \D(y,x)=\psi(y)-\psi(x)-\ip{\nabla\psi(x)}{y-x}
+   =\sum_j\bigl(r_j-\log(1+r_j)\bigr),\qquad
+ r_j=\frac{y_j-x_j}{a+x_j}.
+\]
+For $x,y\in P$, $0\le\D(y,x)\le2n$. Indeed the linear terms sum to at
+most $k/a$ and the negative logarithms sum to at most
+$\sum_j\log(1+x_j/a)\le k/a$.
+
+On a nonzero update set $x=x_t$, $q=q_t$, $\eta=\eta_t$ and
+$\tau=\eta/8$. Compute $y=x_{t+1}\in P$ and its list so that
+\begin{equation}\label{eq:prox}
+ \phi(v)=\D(v,x)-\eta\ip{G_t}{v},\qquad
+ \max_{u\in P}\ip{\nabla\phi(y)}{y-u}\le\tau .
+\end{equation}
+A zero update simply sets $x_{t+1}=x_t$ with the existing list.
+
+\begin{lemma}[Cost of an update]\label{lem:update}
+For every outcome and $u\in P$,
+\begin{equation}\label{eq:path}
+ \ip{G_t}{u-x_t}-P_t/4
+ \le \frac{\D(u,x_t)-\D(u,x_{t+1})}{\eta_t}.
+\end{equation}
+The right sides sum to at most $2n/\eta_T$ through any time $T$.
+\end{lemma}
+\begin{proof}
+The claim is immediate when $G_t=0$. Otherwise expand
+\eqref{eq:prox} using the definition of $\D$ to obtain
+\[
+ \eta\ip{G_t}{u-x}
+ \le \D(u,x)-\D(u,y)+\eta\ip{G_t}{y-x}-\D(y,x)+\tau .
+\]
+Only one coordinate $j$ of $G_t$ is active. Write
+$\ell=\eta G_{t,j}z_j$. By \eqref{eq:estimate} and
+\eqref{eq:parameters}, $|\ell|\le8k\eta/q\le1/2$.
+Dropping the nonnegative divergence contributions of all other
+coordinates gives
+\[
+ \eta\ip{G_t}{y-x}-\D(y,x)
+ \le\sup_{r>-1}\{\ell r-r+\log(1+r)\}
+ =-\ell-\log(1-\ell)\le\ell^2.
+\]
+The maximizer is $\ell/(1-\ell)$ and the last bound follows by
+integrating $s/(1-s)$ from $0$ to $\ell$ and bounding its magnitude
+by $2|s|$. Hence $\ell^2/\eta\le64k^2\eta/q^2=1/8$.
+The gap costs another $\tau/\eta=1/8$ and $P_t=1$ on this update.
+This proves \eqref{eq:path}. Summation by parts gives at most
+$2n/\eta_1+2n\sum_{t=2}^T(1/\eta_t-1/\eta_{t-1})=2n/\eta_T$.
+\end{proof}
+
+\paragraph{Computing the update.}
+We use a conditional gradient iteration with a linear gap test
+as in Frank--Wolfe methods \cite{jaggi}. Restart at a fixed base
+indicator $y$ on each nonzero update. The gradient components
+\[
+ -\frac1{a+y_j}+\frac1{a+x_j}-\eta G_{t,j}
+\]
+are rational. Use Lemma~\ref{lem:oracle} to find a minimizing base
+indicator $v$ for this linear form. If the gap
+$\ip{\nabla\phi(y)}{y-v}$ is at most $\tau$, return $y$.
+Otherwise replace $y$ by $(1-\xi)y+\xi v$, where
+$\xi=\tau a^2/(2k)$, and repeat.
+
+On $P$ the Hessian is bounded above by $a^{-2}$ times the identity.
+Any two points in $P$ have squared distance at most $2k$, since their
+coordinates lie in $[0,1]$ and sum to $k$. Taylor's inequality
+therefore gives a decrease of at least
+$\xi\tau-\xi^2 k/a^2=\xi\tau/2$. The range of $\phi$ is at most
+$2n+2\eta\|G_t\|_\infty$ by one-sparsity. Since
+$\|G_t\|_\infty\le8n/h$ and $1/\tau,1/\xi$ are polynomial in $n$,
+there is a polynomial worst-case bound on the number of iterations.
+No logarithm need be evaluated.
+
+The convex combinations provide the next list. After $s$ steps its
+weights have a common denominator dividing the denominator of $\xi$
+raised to the power $s$. Restarting ensures that the previous list
+enters only gradient and stopping tests. Denominators and support sizes
+therefore remain polynomial in bit length and count, respectively,
+over arbitrarily many rounds.
+
+\subsection{Regret accounting}
+
+For a fixed base $O$ write $u=\1_O$, $\delta_t=q_t-h$ and define
+\begin{equation}\label{eq:X}
+ X_t(u)=Y_t+\ip{u-x_t}{G_t}-P_t/4+\delta_t .
+\end{equation}
+By \eqref{eq:means} and \eqref{eq:pay},
+\begin{align}
+ \Et X_t(u)-c\alpha f_t(O)
+ &\ge (2h-q_t)B+(3q_t/4-h/2)Q+\delta_t \notag\\
+ &\ge hB+(h/4)Q+\delta_t(1-B).\label{eq:surplus}
+\end{align}
+In particular the expected cost $q_tQ/4$ of Lemma~\ref{lem:update}
+has already been subtracted. On every realized trajectory,
+\begin{equation}\label{eq:cumulative}
+ \sum_{t=1}^T X_t(u)
+ \le \sum_{t=1}^T Y_t+\frac{2n}{\eta_T}+\sum_{t=1}^T \delta_t .
+\end{equation}
+Only the excess $\delta_t$ above the permanent probe probability incurs a
+direct charge. The finite sampling error is handled next.
+
+\subsection{Finite random bits}\label{sec:precision}
+
+The ideal one-round law starts at the actual state. Its exact marginals
+are used only in conditional expectations. We now give a worst-case
+finite implementation and control the error in those expectations.
+
+\begin{lemma}[One-round precision]\label{lem:grid}
+Suppose one round uses at most $N_d$ successive categorical draws, each
+with at most $K_d$ outcomes. Let $e_t=1/[t(t+1)]$ and $U\ge1$.
+Using $p$ fair bits per draw, with
+$N_dK_d2^{-p}\le e_t/(4U)$, changes the conditional mean of any statistic
+bounded in absolute value by $2U$ by at most $e_t$.
+\end{lemma}
+\begin{proof}
+Draw a uniform grid point in $\{0,2^{-p},\ldots,1-2^{-p}\}$ and use
+half-open cumulative probability intervals. Couple to an ideal uniform
+draw by taking the left endpoint of its grid cell. Given agreement
+through the preceding choices, a discrepancy requires a cell containing
+a cumulative boundary, of total probability at most $K_d2^{-p}$.
+This works also for $Z$, using the comparison of the grid point with
+$Y_t$. The probability of any discrepancy is at most $e_t/(4U)$ and
+the largest possible change of the statistic is $4U$.
+\end{proof}
+
+Here $N_d,K_d$ can be taken polynomial in $n$. Each exchange uses a
+list draw and a row draw. Additional draws select the walk index,
+probe decision, column, conditional list entry, subset size, at most
+$k$ subset positions, sign and final bit. Thus $2L+k+12$ draws suffice,
+and the sum of $L+n+2$ and the list size bounds the number of categories.
+The degree $m$ of $w$ is $O(\log(n+1))$ for our choices of $\epsilon$.
+The factorials in \eqref{eq:mass} and common denominators of the sums
+have polynomial bit length. The schedule needs only integer comparisons,
+stopping once $h$ dominates. All scale factors use the nominal
+probabilities even when the sampling is discretized.
+
+For \eqref{eq:X} use $U=10n/h$. Indeed, $\|G_t\|_\infty\le8n/h$
+and its support has size at most one, so $|X_t(u)|\le U$. Taking the
+smallest sufficient $p$ uses $O(\log(n+1)+\log(t+1))$ bits per draw.
+The pathwise bound \eqref{eq:cumulative} holds for every outcome.
+There is no requirement that the rounded base draw itself have
+marginals $x_t$. At each subsequent round the stored list specifies
+a new ideal law from the realized state, so no coupling of evolving
+states across rounds is required.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix an optimal base $O$ for the oblivious sequence before taking
+expectations. By \eqref{eq:surplus} and Lemma~\ref{lem:grid}, the
+implemented conditional mean of $X_t(u)$ is at least
+$c\alpha f_t(O)-e_t$. Sum, apply \eqref{eq:cumulative} and use
+$\sum_{t\ge1}e_t=1$ to get
+\begin{equation}\label{eq:cost}
+ \E R_{c\alpha}(T)
+ \le \frac{1024 A_*}{q_T^2}+\sum_{t=1}^T(q_t-h)+1 .
+\end{equation}
+This proves the constant-probability claim. In the scheduled case
+$\delta_t\le(A_*/t)^{1/3}$ and $\delta_t=0$ for $t\ge A_*/h^3$. Integrating
+$s^{-1/3}$ from zero to the relevant cutoff gives
+\[
+ \sum_{t=1}^T \delta_t\le\tfrac32
+ \min\{A_*^{1/3}T^{2/3},A_*/h^2\}.
+\]
+Always $q_T\ge h$. For $T\ge A_*$ the largest admissible dyadic
+choice gives $q_T\ge (A_*/T)^{1/3}/2$. Thus the two coefficients in
+\eqref{eq:cost} after summation are bounded by $1024+3/2$ and
+$4096+3/2$, respectively. For $T<A_*$ the trivial bound $T$ suffices
+for the short-horizon term, and it holds throughout because $c\alpha<1$
+and the rewards are nonnegative. This proves \eqref{eq:main}.
+\end{proof}
+
+\section{Which matroids require learning?}\label{sec:minimax}
+
+On some matroids a single distribution chosen before the first round
+already guarantees the desired fraction of every reward. We first
+identify these matroids. We then show how uncertainty in several
+capacity-one classes forces regret that grows with dimension.
+
+\subsection{The exact one-round game}
+
+Assume the rank is positive and discard loops. The reciprocal of
+$p_*$ is the maximum density $|D|/r(D)$ of a nonempty restriction.
+The classical matroid polytope description \cite{edmonds} implies
+the identity
+\begin{equation}\label{eq:density}
+ \max_{x\in P}\min_j x_j=p_* .
+\end{equation}
+For a direct proof, sum on a minimizing set $D$. Each base meets $D$
+in at most $r(D)$ elements, so every $x\in P$ has an entry at most $p_*$. Conversely minimize $\sum_j(p_*-x_j)_+^2$
+over the compact polytope $P$ and let $w_j=(p_*-x_j)_+$ at a
+minimizer. If $w\ne0$, the directional derivatives toward $y\in P$
+give
+\[
+ \ip{w}{y}\le\ip{w}{x}=p_*\sum_j w_j-\sum_j w_j^2.
+\]
+Order the elements by decreasing $w_j$ and set $w_{n+1}=0$ in this
+order. The greedy base meets every prefix $D_i$ in $r(D_i)\ge p_*i$
+elements. Multiplying these counts by $w_i-w_{i+1}$ and summing
+gives weight at least $p_*\sum_jw_j$, a contradiction. This proves
+\eqref{eq:density}.
+
+Draw a base from a distribution attaining \eqref{eq:density}. For a
+fixed comparator $O$, order its elements arbitrarily and assign each
+its marginal gain in that order. These nonnegative numbers sum to
+$f(O)-b$. The sum on $A\cap O$ is at most $f(A)-b$, since discarding
+predecessors can only increase the gains and $A\cap O\subseteq A$.
+Taking expectations gives
+\[
+ \E f(A)\ge b+p_*(f(O)-b)\ge p_*f(O).
+\]
+This proves the one-round upper bound $(\alpha-p_*)_+$ and gives
+nonpositive expected regret for every horizon if $p_*\ge\alpha$,
+by using the same distribution each round.
+
+Conversely, for the first distribution of any learner, averaging on
+a minimizing $D$ gives an element with inclusion probability at most
+$p_*$. Pay one for its presence in the first round and zero thereafter.
+The resulting expected regret is at least $\alpha-p_*$. The all-zero
+sequence always forces zero. Together with Theorem~\ref{thm:main}
+this proves the dichotomy in Theorem~\ref{thm:lower}. In particular
+a unique base gives value zero. This argument uses an existential
+distribution in the minimax game. The scheduled algorithm does not
+need to find $p_*$.
+
+\subsection{A uniform-matroid example}
+
+A single hidden item already forces a positive constant. On the
+uniform matroid with $n\ge2k$, let
+$s=\min\{T,\lfloor n/(2k)\rfloor\}$. Choose a uniform item and pay
+for its presence through round $s$, then pay zero. Freeze the learner's
+random tape. Before the first hit its actions follow the all-zero
+feedback path. This path covers at most $kt$ items through time $t$,
+so the probability of a hit by time $t$ is at most $kt/n$. The
+comparator earns $s$. Averaging over tapes and then choosing one
+deterministic item yields expected regret at least
+\[
+ s\left(\alpha-\frac{k(s+1)}{2n}\right)
+ \ge(\alpha-1/2)s\ge\frac{\alpha-1/2}{4}\min\{T,n/k\}.
+\]
+Here $k(s+1)\le n$ and $\lfloor v\rfloor\ge v/2$ for $v\ge1$.
+To obtain the stronger dimension dependence in \eqref{eq:lower}, we
+make the same scalar carry information about several hidden items.
+
+\subsection{A partition matroid with hidden labels}
+
+The product of choices and the change of measure below are related to
+the lower-bound construction of Audibert, Bubeck and Lugosi~\cite{abl}
+for online combinatorial optimization. A small additive gap around a
+positive baseline need not yield any discounted shortfall. For example,
+for constant rewards $b$ and $b+\gamma$, the worse choice has shortfall
+$\alpha\gamma-b/e$. We therefore use binary reward functions with a
+common maximizing base and a constant gap in the discounted comparison.
+
+\begin{proof}[Proof of \eqref{eq:lower}]
+Put $r_0=\min(k,n-k)$ and $m_0=1+\lfloor(n-k)/r_0\rfloor$.
+Make $r_0$ classes with $m_0\ge2$ designated labels each and $k-r_0$
+singleton classes. Put the $n-k-r_0(m_0-1)$ remaining elements into
+the first class as undesignated choices. Each class has capacity one.
+This defines a loopless rank-$k$ matroid, since a larger independent
+set occupies some class unused by a smaller one.
+
+Independently hide a uniform designated label $\theta_g$ in each of
+the first $r_0$ classes. There are
+\[
+ H_*=\min\{T,1+\lfloor r_0^2m_0/2048\rfloor\}
+\]
+active rounds. Given the hidden vector, independently choose the
+function of each active round in advance according to the law
+\[
+ f_t(S)=
+ \begin{cases}
+ \1_{\{S\ne\varnothing\}} & \text{with probability }1/16,\\
+ \1_{\{\theta_g\in S\}} & \text{with probability }7/8,\quad
+                  g\text{ uniform on }\{1,\ldots,r_0\},\\
+ 0 & \text{with probability }1/16 .
+ \end{cases}
+\]
+All subsequent functions are zero. Each nonzero function rewards the
+first hit on a fixed subset, so all are normalized, binary, monotone
+and submodular on $2^E$. A base containing all hidden labels maximizes
+every realized function and earns $15/16$ in expectation per active
+round. The learner observes a single bit of conditional mean
+\begin{equation}\label{eq:binary}
+ \mu_\theta(S)=\tfrac1{16}\1_{\{S\ne\varnothing\}}
+          +\frac7{8r_0}\sum_{g=1}^{r_0}\1_{\{\theta_g\in S\}}.
+\end{equation}
+
+Fix the learner's random tape, one class $g$ and the labels of all
+other classes. In a null environment replace the singleton reward
+from class $g$ by zero whenever it is selected. For $t\le H_*$ write
+$P_0$ for the null transcript law through $t-1$ and $P_a$ for the
+corresponding law when $\theta_g=a$. Write $N_a$ for the number of
+earlier plays containing $a$. We claim that
+\begin{equation}\label{eq:kl}
+ \KL(P_0\Vert P_a)\le\frac{16}{r_0^2}\E_0 N_a .
+\end{equation}
+Indeed the conditional bit laws coincide unless $a$ is played.
+In that case the alternative mean $q'$ is in $[1/16,15/16]$ and
+exceeds the null mean $p'$ by $7/(8r_0)$. From $\log v\le v-1$,
+the Bernoulli divergence satisfies
+\[
+ \kl(p'\Vert q')\le\frac{(p'-q')^2}{q'(1-q')}
+ \le\frac{196}{15r_0^2}<\frac{16}{r_0^2}.
+\]
+The empty play gives the same deterministic observation in both
+environments. Factoring transcript probabilities into conditional
+probabilities, taking logarithms and averaging under $P_0$ proves
+\eqref{eq:kl}.
+
+For a transcript event $C$, grouping $C$ and its complement by
+convexity of $v\log v$ bounds the divergence below by
+$\kl(P_0(C)\Vert P_a(C))$. As a function of its first argument the
+binary divergence has second derivative $1/[p'(1-p')]\ge4$ and
+vanishing value and derivative at equality. Thus
+$|P_0(C)-P_a(C)|\le\sqrt{\KL(P_0\Vert P_a)/2}$, including endpoints by
+limits. The event $a\in S_t$ is determined by the transcript for a
+fixed random tape. All alternatives share the same null law and the
+capacity constraint gives
+$\sum_a \E_0 N_a\le t-1$ and $\sum_a P_0(a\in S_t)\le1$.
+Consequently Cauchy--Schwarz yields
+\[
+ \frac{1}{m_0}\sum_a P_a(a\in S_t)
+ \le\frac1{m_0}+\sqrt{\frac{8(t-1)}{r_0^2m_0}}
+ \le \frac12+\frac1{16}.
+\]
+Average over the other hidden labels and the tape. By
+\eqref{eq:binary}, expected reward is at most
+$1/16+(7/8)(9/16)=71/128$. The discounted comparator earns more
+than $75/128$ in expectation since $\alpha>5/8$. Thus the gap is at
+least $H_*/32$ in total. As $r_0^2m_0\ge r_0(n-k)$, we have
+$2048H_*\ge\min\{T,r_0(n-k)\}$. Finally, averaging over the finite
+environment distribution selects a deterministic oblivious sequence
+for each randomized learner. The sequence is independent of the
+realization of its tape.
+\end{proof}
+
+\appendix
+\section{A Euclidean derivation with a larger margin}\label{sec:euclidean}
+
+The same exchange comparison admits a different estimate of the
+diagonal. Using uniform columns then gives an ordinary Euclidean
+projection. This variant trades the dimension dependence of the cap
+for a larger approximation margin.
+
+\begin{proposition}\label{prop:euc}
+For $1\le k\le n$, a horizon-free oracle-polynomial learner in the
+same observation model satisfies, against every oblivious sequence,
+\begin{equation}\label{eq:euclidean}
+ \E R_{(1+1/(64n))\alpha}(T)
+ \le\min\{T,20000kn^4+1\}.
+\end{equation}
+In particular its expected $\alpha$-regret is $O(n^2\sqrt{kT})$.
+\end{proposition}
+
+\subsection{A linear estimate with a singleton correction}
+
+Use $\epsilon=1/(192n)$ and $L=192nk^2$ in
+Section~\ref{sec:comparison}. Write $D=\sum_jd_j$ and
+$a_j(s)=\E[\1_{\{j\in A\}}D_j(A,s)]$, with the integrand zero when
+$j\notin A$. The exact marginals and \eqref{eq:swap} imply
+\[
+ 0\le a_j(s)\le x_jd_j,\qquad \sum_j a_j(s)=\bar F'(s).
+\]
+For $\lambda>0$ and $x_j>0$ we have
+\[
+ \int_0^1(\lambda-sx_j)a_j(s)\,ds
+ \le x_jd_j\int_0^\infty(\lambda-sx_j)_+\,ds=\lambda^2 d_j/2.
+\]
+The left side vanishes when $x_j=0$. Sum this estimate with
+$\lambda=1/(4n)$ and use $w\ge1/3$ to obtain
+\begin{equation}\label{eq:lineardiag}
+ H=\int_0^1 sw(s)\sum_j x_j a_j(s)\,ds
+ \ge\frac{B-b}{12n}-\frac{D}{96n^2}.
+\end{equation}
+Here $|\Delta|\le kM_x/L\le B/(192n)$ and the polynomial truncation
+costs at most another $B/(192n)$. The coefficient of $b$ after
+substitution in \eqref{eq:basic} is $1/(12n)-w(0)\le0$. Therefore
+\begin{equation}\label{eq:eucomp}
+ \alpha f(O)\le
+ \left(1-\frac{7}{96n}\right)B+\frac{D}{96n^2}+\ip{u-x}{g}.
+\end{equation}
+
+Use the sampling rule of Section~\ref{sec:probe} with
+\[
+ q=\frac1{24n},\qquad p_j=\frac1n,\qquad c=1+\frac1{64n},\qquad
+ C=\frac{2nc\rho}{q},\qquad B_*=50n^2.
+\]
+Then $C\le B_*$, and $qQ\ge W/(48n^2)\ge D/(48n^2)$.
+Let $I_t=\1_{\{G_t\ne0\}}$. We have
+$\|G_t\|_2^2=C^2I_t$ and $\Et I_t\le qQ$. Since
+\[
+ 1-q-c\left(1-\frac7{96n}\right)\ge\frac1{64n},
+ \qquad 1-c/2\ge3/8,
+\]
+multiplying \eqref{eq:eucomp} by $c$ and applying
+Lemma~\ref{lem:probe} gives
+\begin{equation}\label{eq:eupay}
+ \Et\big[Y_t+\ip{u-x}{G_t}\big]-c\alpha f_t(O)
+ \ge B/(64n)+3qQ/8 .
+\end{equation}
+
+\subsection{Projection and regret}
+
+Take $\eta=1/(8B_*^2)$ and $\varepsilon=\eta/16$.
+On $I_t=0$ leave the state unchanged. On $I_t=1$ set $y=x_t+\eta G_t$
+and find $x^+=x_{t+1}\in P$ with a representing list and
+\begin{equation}\label{eq:eugap}
+ \max_{u\in P}\ip{y-x^+}{u-x^+}\le\varepsilon .
+\end{equation}
+For $\Phi_t(u)=\|u-x_t\|_2^2/(2\eta)$ we obtain
+\begin{equation}\label{eq:eupath}
+ \ip{u-x_t}{G_t}-I_t/8\le\Phi_t(u)-\Phi_{t+1}(u).
+\end{equation}
+Indeed the inactive case is equality. Otherwise \eqref{eq:eugap}
+gives $\|u-x^+\|_2^2\le\|u-y\|_2^2+2\varepsilon$ by expanding the
+square. Substituting $y$ gives total error at most
+$\eta B_*^2/2+\varepsilon/\eta=1/8$. In particular the projection
+tolerance costs nothing when the observed reward is zero.
+
+\paragraph{An explicit projection routine.}
+Start $z_1$ at a fixed base vertex. At step $r\ge1$ choose a base
+indicator $v_r$ maximizing $\ip{y-z_r}{v_r}$ and put
+$g_r=\ip{y-z_r}{v_r-z_r}$. Return $z_r$ if $g_r\le\varepsilon$.
+Otherwise set
+\[
+ z_{r+1}=(1-\gamma_r)z_r+\gamma_r v_r,\qquad \gamma_r=3/(r+2).
+\]
+For the objective $\|z-y\|_2^2/2$ write $a_r$ for the excess at
+$z_r$ above its minimum on $P$. Convexity gives $0\le a_r\le g_r$,
+and $a_1\le(\sqrt{2k}+\eta B_*)^2/2\le4k$. Expanding the square gives
+\[
+ a_{r+1}\le a_r-\gamma_r g_r+k\gamma_r^2 .
+\]
+If the iteration continues for $N$ steps, multiply by $(r+1)(r+2)$
+and sum. Dropping the last negative term yields
+\[
+ 3\sum_{r=1}^N(r+1)g_r
+ \le 6a_1+\sum_{r=2}^N2(r+1)a_r+9kN .
+\]
+Using $a_r\le g_r$ for $r\ge2$ and $a_1\le g_1$ gives
+$\sum_{r=1}^N(r+1)g_r\le2a_1+9kN\le17kN$.
+Thus $N=\lceil34k/\varepsilon\rceil$ forces a successful gap test.
+For $r\ge2$ the weight of $v_\ell$ in $z_r$, $1\le\ell<r$, is
+$3\ell(\ell+1)/[(r-1)r(r+1)]$ by induction. Restarting at a vertex
+on each active update keeps all lists of polynomial size and bit
+length. The worst-case iteration bound is $10880000kn^4$, illustrating
+the size of the oracle constants.
+
+\begin{proof}[Proof of Proposition~\ref{prop:euc}]
+Use the residual
+\[
+ L_t(u)=-\ip{u-x_t}{G_t}+I_t/8-Y_t .
+\]
+By \eqref{eq:eupay}, $c\alpha f_t(O)+\Et L_t(u)
+\le-B/(64n)-qQ/4$. We have $|L_t|\le B_*+2$, so
+Lemma~\ref{lem:grid} with $U=B_*$ increases the left side by at most
+$e_t$ for the implemented law. By \eqref{eq:eupath},
+\[
+ c\alpha f_t(O)-Y_t
+ \le c\alpha f_t(O)+L_t(u)+\Phi_t(u)-\Phi_{t+1}(u).
+\]
+Fix the best base, take expectations and sum.
+Since $\Phi_1(u)\le k/\eta=20000kn^4$, we get \eqref{eq:euclidean}
+using also $c\alpha<1$. The square-root consequence follows from
+$\min(T,C')\le\sqrt{TC'}$ for $C'>0$.
+\end{proof}
+
+\begin{remark}[Comparison of the constants]
+The relative gain $1/(64n)$ is sixteen times that in
+Theorem~\ref{thm:main}. Omitting the common additive one, the ratio
+of the scheduled cap to the Euclidean cap is
+$(1030\cdot1024^2/20000)k/n$. The Euclidean cap can therefore be
+smaller numerically even though the scheduled cap has better dependence
+on $n$ at fixed rank. The scheduled result also controls the initial
+$T^{2/3}$ regime on the same run.
+\end{remark}
+
+\section{Nonanticipating adversaries}\label{sec:adaptive}
+
+Suppose $f_t$ may depend on the past but is chosen before the fresh
+randomness of round $t$. The best fixed base on the realized sequence
+can then be random. The following argument allows the maximum to stay
+inside the expectation.
+
+\begin{proposition}\label{prop:anytime}
+Fix $0<\delta<1$. For each algorithm, with probability at least
+$1-\delta$ the corresponding inequality holds simultaneously for all
+$T\ge1$.
+\begin{align}
+ R_{(1+h/2)\alpha}(T)
+ &\le 1030 A_*/h^2+1+\frac{4096nk}{h^2}\log\frac{|\B|}{\delta}
+ &&\text{(scheduled)},\label{eq:tail1}\\
+ R_{(1+1/(64n))\alpha}(T)
+ &\le 20000kn^4+1+40000n^4\log\frac{|\B|}{\delta}
+ &&\text{(Euclidean)}.\label{eq:tail2}
+\end{align}
+At each fixed $T$ the corresponding expected regret is bounded by
+the same expression with $\log|\B|$ in place of $\log(|\B|/\delta)$.
+\end{proposition}
+
+\begin{proof}
+We derive a conditional exponential inequality for each fixed base $O$
+and then maximize. Write $\E_t$ for the implemented conditional mean,
+with the same conditioning as $\Et$.
+
+\paragraph{Scheduled case.}
+Put $X=X_t(u)$, $\lambda=h^2/(4096nk)$ and
+$\beta=(1+h/2)\alpha$. Given a probe at $j$, the mean payoff is at most
+$B+f_j$, since $R\subseteq A$, adding $j$ gains at most $f_j$, and
+$A$ is independent of the column. From $Z^2=Z$, $D_0\le1$,
+$p_j\ge1/(2n)$ and $(u_j-x_j)^2\le u_j+x_j$ we have
+\begin{align*}
+ \Et\big[\ip{u-x}{G_t}^2\big]
+ &\le \frac{32n}{q_t}\sum_j(u_j+x_j)(B+f_j)\\
+ &\le \frac{32nk}{q_t}\big(3B+f_t(O)\big).
+\end{align*}
+Indeed $\sum_j x_j f_j=\E\sum_{j\in A} f_j\le kB$, while
+$\sum_{j\in O}f_j\le k f_t(O)$. Use $Y_t^2\le Y_t$, $P_t^2=P_t$,
+$\delta_t^2\le \delta_t(1-B)+B$ and the square-of-a-sum bound for the four
+terms of \eqref{eq:X} to get
+\[
+ \Et X^2\le\frac{512nk}{h}
+ \big(B+f_t(O)+Q+\delta_t(1-B)\big).
+\]
+Multiplication by $\lambda$ costs at most $h/8$ times the quantity
+in parentheses. Equation~\eqref{eq:surplus} and
+$c\alpha-\beta=h\alpha/2\ge h/4$ imply
+$\Et[X-\lambda X^2]\ge\beta f_t(O)$.
+
+\paragraph{Euclidean case.}
+Put $X=-L_t(u)$, $\lambda=1/(16B_*^2)$ and
+$\beta=(1+1/(64n))\alpha$. Now
+\[
+ \Et X-\beta f_t(O)\ge B/(64n)+qQ/4,\qquad
+ \Et X^2\le 2\Et Y_t^2+2(B_*+1/8)^2\Et I_t
+ \le 2B+3B_*^2 qQ .
+\]
+As $2\lambda\le1/(64n)$ and $3\lambda B_*^2\le1/4$, we again
+obtain $\Et[X-\lambda X^2]\ge\beta f_t(O)$.
+
+\paragraph{From conditional means to all horizons.}
+In both cases $|\lambda X|\le1$ and $|X-\lambda X^2|\le2U$ with
+the respective $U$ in Lemma~\ref{lem:grid}. For the Euclidean case
+use $B_*+2+\lambda(B_*+2)^2\le2B_*$. Thus
+$\E_t[X-\lambda X^2]\ge\beta f_t(O)-e_t$. The factorial series gives
+$e^{-v}\le1-v+v^2$ for $|v|\le1$, so $1+z\le e^z$ yields
+\[
+ \E_t\exp\{\lambda(\beta f_t(O)-X-e_t)\}\le1 .
+\]
+For a fixed $O$ the product of these factors is a nonnegative
+supermartingale starting at one, also after averaging over any
+pre-play randomization of the adversary. Stop at its first crossing
+of $|\B|/\delta$ or at a fixed cutoff, whichever comes first.
+Iterating the conditional inequality bounds its stopped expectation
+by one. Letting the cutoff increase gives crossing probability at most
+$\delta/|\B|$. A union bound over bases, \eqref{eq:cumulative} or
+\eqref{eq:eupath}, and $\sum e_t\le1$ give \eqref{eq:tail1} and
+\eqref{eq:tail2} for the respective algorithms. At a fixed horizon
+the expectation of the maximum product is at most $|\B|$ by summation.
+Applying concavity of the logarithm proves the expectation statement.
+\end{proof}
+
+\begin{remark}[Bounded observations]
+The upper bounds remain valid if the realized payoff and sole
+observation is a random $Y_t\in[0,1]$ of conditional mean $f_t(S_t)$
+given the past, the current function and all choices through selection
+of the play. The benchmark still uses $f_t$. The means above use
+only this conditioning and the second moments use $Y_t^2\le Y_t$.
+In Lemma~\ref{lem:grid} couple observations identically when the
+pre-observation choices agree, using the same conditional observation
+law and extending it with the prescribed mean on unused ideal branches.
+\end{remark}
+
+\section{Scope of the finite checks}\label{sec:checks}
+
+The companion Python program checks finite instances by integer and
+rational arithmetic. All general results above are proved analytically.
+The program enumerates small reward tables and bases to check identities.
+The learner has no access to these tables.
+
+For the scheduled method it checks all 36 labelled loopless matroids
+on one to four elements, including witnesses for \eqref{eq:density}.
+It checks \eqref{eq:drift}, \eqref{eq:quad} and the probe means by
+integrating marginal gains. On changing base laws it uses five steps,
+subtracts the measured endpoint and reserves the long-walk error
+allowance in the comparison. Conditional update moments are tested
+on stationary laws. Six rank-one examples check nonzero logarithmic
+updates with rational enclosures for logarithms. The lower-bound tests
+include small adaptive transcript trees and a symmetric policy on
+128 two-label classes.
+
+An independent polynomial expansion checks the Euclidean comparison,
+the signed observation law and its first two residual moments, for both
+exact and Bernoulli observations. The tests include two changing base
+laws at the prescribed Euclidean walk length and a graphic matroid.
+The projection tests use the stated parameters on a two-element
+rank-one instance and scaled parameters on additional instances.
+The finite calculations test individual steps and examples. They do
+not simulate arbitrary online trajectories or constitute a formal
+verification of the theorems.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{9}
+
+\bibitem{abl}
+Jean-Yves Audibert, S\'ebastien Bubeck, and G\'abor Lugosi.
+\href{https://doi.org/10.1287/moor.2013.0598}{Regret in online combinatorial optimization}.
+\emph{Mathematics of Operations Research} 39(1), 31--45, 2014.
+
+\bibitem{edmonds}
+Jack Edmonds.
+\href{https://doi.org/10.1007/3-540-36478-1_2}{Submodular functions, matroids, and certain polyhedra}.
+In \emph{Combinatorial Optimization --- Eureka, You Shrink!},
+Lecture Notes in Computer Science 2570, 11--26. Springer, 2003.
+
+\bibitem{poisson}
+Amit Ganz Rozenman, Ariel Kulik, Roy Schwartz, and Mohit Singh.
+\href{https://doi.org/10.1145/3798129.3800918}{A Poisson process for submodular maximization}.
+In \emph{Proceedings of the 58th Annual ACM Symposium on Theory of Computing},
+2152--2163, 2026.
+
+\bibitem{jaggi}
+Martin Jaggi.
+\href{https://proceedings.mlr.press/v28/jaggi13.html}{Revisiting Frank--Wolfe: Projection-free sparse convex optimization}.
+In \emph{Proceedings of the 30th International Conference on Machine Learning},
+PMLR 28(1), 427--435, 2013.
+
+\bibitem{nt}
+Iasonas Nikolaou and Evimaria Terzi.
+Efficient online submodular maximization with bandit feedback.
+\arxiv{2611.11808}, November 9, 2026.
+
+\bibitem{qa}
+Christopher John Quinn and Vaneet Aggarwal.
+Approximation regret for combinatorial bandits via feasible linearizations.
+\arxiv{2612.26992}, December 16, 2026.
+
+\bibitem{partition}
+Zongqi Wan, Jialin Zhang, Wei Chen, Xiaoming Sun, and Zhijie Zhang.
+\href{https://proceedings.mlr.press/v202/wan23e.html}{Bandit multi-linear DR-submodular maximization and its applications on adversarial submodular bandits}.
+In \emph{Proceedings of the 40th International Conference on Machine Learning},
+PMLR 202, 35491--35524, 2023.
+
+\bibitem{wz}
+Zongqi Wan and Zhijie Zhang.
+Bandit submodular maximization under matroid constraints: Learning compressed
+exchange policy. \arxiv{2608.24627}, August 25, 2026.
+
+\end{thebibliography}
+\end{document}

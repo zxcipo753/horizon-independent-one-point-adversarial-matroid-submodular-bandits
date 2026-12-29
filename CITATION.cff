@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying article using the preferred citation below."
+type: software
+title: "Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids"
+version: "1.0.0"
+date-released: 2026-12-29
+repository-code: "https://github.com/zxcipo753/horizon-independent-one-point-adversarial-matroid-submodular-bandits"
+authors:
+  - given-names: Qian
+    family-names: Peng
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - given-names: Peiwei
+    family-names: Wu
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+preferred-citation:
+  type: article
+  title: "Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids"
+  authors:
+    - given-names: Qian
+      family-names: Peng
+      email: qianpeng@student.unimelb.edu.au
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+    - given-names: Peiwei
+      family-names: Wu
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+  year: 2026
+  month: 12
+  date-published: 2026-12-29
+  version: "1.0.0"
+  url: "https://github.com/zxcipo753/horizon-independent-one-point-adversarial-matroid-submodular-bandits"

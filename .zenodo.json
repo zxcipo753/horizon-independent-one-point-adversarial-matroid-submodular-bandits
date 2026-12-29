@@ -1,0 +1,26 @@
+{
+  "title": "Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-29",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "On each round a learner plays one independent set of a rank-$k$ matroid on $n$ elements and observes only the reward it earns. For monotone submodular rewards on the full power set, fixed by an oblivious adversary, we give an oracle-polynomial algorithm whose signed expected $(1-1/e)$-regret is $O(\\min\\{T,(nk^2)^{1/3}T^{2/3},n^3k^2\\})$. The same run gives $O(nk\\sqrt T)$ and requires no knowledge of $T$. A finite exchange walk preserves the learner's inclusion probabilities. Keeping a diagonal exchange as a self-loop while discounting its contribution to the comparator yields a quantitative gain. This gain and the reward of a single feasible probe cover both exploration and learning. A Euclidean variant attains the larger factor $(1+1/(64n))(1-1/e)$ with regret at most $20000kn^4+1$. We characterize the fixed matroids with zero minimax regret and prove a lower bound of order $\\min\\{T,(n-k)\\min(k,n-k)\\}$ on partition matroids. This settles the horizon dependence at fixed dimension. The optimal joint dependence on dimension and horizon remains open. The accompanying verify.py script checks finite examples of the exchange and probe identities, the two updates and the lower bounds using exact rational arithmetic.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/horizon-independent-one-point-adversarial-matroid-submodular-bandits",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ]
+}
