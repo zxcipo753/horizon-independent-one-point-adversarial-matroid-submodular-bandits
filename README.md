@@ -1,41 +1,61 @@
 # Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids
 
-Qian Peng and Peiwei Wu · December 29, 2026 · v1.1.1
+Qian Peng and Peiwei Wu · December 29, 2026 · v1.2.0  
+Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
 [Paper](main.pdf) · [LaTeX source](main.tex) · [Verifier](verify.py) · [Repository](https://github.com/zxcipo753/horizon-independent-one-point-adversarial-matroid-submodular-bandits) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.25750041)
 
-The learner plays one independent set per round and observes only its reward. The benchmark is the best fixed independent set on the realized sequence. Rewards are submodular on the entire power set, take values in $[0,1]$, and may be positive at the empty set. Regret is the discounted benchmark minus the learner's cumulative payoff.
+For nonnegative submodular rewards, **one independent set and its reward per round** suffice for horizon-independent regret at discount **0.4185** with polynomial work. At twice as many elements as the rank, the worst-case dimension cost is **quadratic**. Every value query in the offline corollary is feasible.
 
-## Results
+## The game and the guarantees
 
-| Reward class | Discount | Upper bound on signed expected regret for oblivious sequences | Simultaneous bound for nonanticipating adversaries |
-| --- | --- | --- | --- |
-| Monotone | $1-1/e$ | $O(\min\{T,(nk^2)^{1/3}T^{2/3},n^3k^2\})$ | Proposition 12, Section 7 |
-| General, including non-monotone | $201/500=0.402$ | $O(\min\{T,nk^2\})$ | Theorem 14, Section 8 |
+Before each round's fresh private randomness, the adversary fixes a function on the whole power set with values in $[0,1]$ and diminishing returns. Its empty value may be positive. The adversary can use the past. The learner plays $S_t$ and observes only $Y_t=f_t(S_t)$. Signed regret is the discounted cumulative reward of the best fixed comparator on the realized sequence minus the learner's earnings.
 
-Here $n$ is the ground-set size and $k$ is the rank. For each class the learner needs neither a horizon nor a confidence parameter. An adaptive adversary must choose the current reward function before the fresh round randomness.
-
-For the general class let $N$ be the number of nonloops plus $k$ and $q=2^{-14}$. For positive rank, with probability at least $1-\delta$, every $T\ge1$ satisfies
+Let $n$ be the ground-set size, $k$ the rank, $\mathcal I$ the independent sets and $N$ the number of nonloops plus $k$. Neither the horizon nor a confidence level is an input to the main learner. For positive rank, with probability at least $1-\delta$, simultaneously for all $T\ge 1$,
 
 $$
-R_{201/500}(T)\le\min\left\{T,1+\frac{1024Nk^2}{q^2}+\frac{2048Nk}{q^2}\log\frac{|\mathcal I|}{\delta}\right\}.
+R_{0.4185}(T)\le \min\{T,\,1+C_1Nk+C_2N\log(|\mathcal I|/\delta)\}.
 $$
 
-The oblivious expectation bound omits the logarithmic term. Rank zero has nonpositive regret. The implementation uses an independence oracle and compares the earned value with dyadic thresholds. The polynomial work bounds have large constants.
+For an oblivious sequence the expected signed bound omits the logarithmic term. Exact feedback at rank zero gives nonpositive regret. At $n=2k$ the optimal worst-case dimension cost is $\Theta(k^2)$ throughout $[0.402,0.4185]$ in expectation and at fixed $0<\delta<1/40$. The lower bounds are worst-case statements. The optimal general discount and the full dependence on confidence remain open.
 
-The non-monotone extension uses nested restrictions of a common random base and a finite delayed walk. [Quinn and Aggarwal, Theorem 5.9](https://arxiv.org/abs/2612.26992v1) already obtained bounded oblivious expected regret strictly below their single-delay factor of approximately 0.40130637, including at $1/e$. Sections 8–11 give a comparison at 0.4021 and the two guarantees at 0.402. Section 12 adapts the [Feige–Mirrokni–Vondrák hidden cut](https://doi.org/10.1137/090779346) to paired actions and online transcripts, discusses stronger oracle hardness, and proves a dimension lower bound at 0.402. The optimal discount for the general class and the sharp joint dimension and horizon bounds remain open.
+The practical constants are very large. The proof permits $10^{64}$ batches, $C_1=6.4\cdot10^{103}$ and $C_2=10^{113}$. Polynomial work per round refers to the dependence on $n$ and $\log(t+1)$ with an independence oracle and dyadic comparisons of the earned value.
+
+| Action space | Guarantee | Where to read |
+| --- | --- | --- |
+| Independent sets, general rewards | A finite comparison at $0.41852$ leaves $0.41851765740167408$ after learning and concentration losses. The offline algorithm queries only independent sets. | Sections 2–5 and 12, Appendix A |
+| Original bases for both learner and comparator | At $n=2k$, each fixed $0<\alpha<1$ costs $\exp(\Theta_\alpha(k))$ in expectation and at fixed high confidence. | Sections 13–14 |
+| Independent sets of size at least $k-r(k)$ | For $k\ge2$ one can achieve $0.4185\,r(k)(r(k)-1)/(k(k)-1)$ against all independent sets. At $n=2k$ some positive constant factor has polynomial dimension cost exactly when $\theta_*=\liminf_k r(k)/k>0$. | Section 15 |
+| Independent sets, monotone rewards | At $1-1/e$ the oblivious expected bound is $O(\min\{T,(nk^2)^{1/3}T^{2/3},n^3k^2\})$. A simultaneous adaptive bound and an exact zero-minimax criterion also hold. | Sections 6–11 |
+
+The tilted learner for bounded noisy observations and the minimum-size guarantee may require exponential work. The conditional payoff mean must hold given the complete pre-observation experiment, including latent scores. The optimum at intermediate slot fractions remains open.
+
+## Comparison with other access models
+
+[Quinn and Aggarwal](https://arxiv.org/abs/2612.26992v1) develop delayed feasible exchanges. The nested schedule and label lower bound are discussed in Appendix B and Section 12. The present comparison retains the intersection values throughout deletion and estimates many surviving coordinates together.
+
+With unrestricted offline set values, [Aggarwal and Du, Corollary 6.4](https://arxiv.org/abs/2610.21072v3) give $2\sqrt3-3-\varepsilon$, exceeding $0.4541$ at $\varepsilon=0.01$. [Aggarwal and Lu](https://arxiv.org/abs/2610.00545v3) use additional projection and decomposition operations. [Correia](https://doi.org/10.5281/zenodo.25274803) reports a deterministic $4/9-\varepsilon$ guarantee. These are comparison results only.
+
+The compulsory-base example refines [Vondrák's directed matching](https://doi.org/10.1137/110832318). Appendix C's $0.47730243708\ldots$ is the two-head invariant-density family limit. See [Feldman and Kuhnle on bicriteria maximization](https://arxiv.org/abs/2507.10248), [their stronger hardness result](https://arxiv.org/abs/2610.07387v2) and [Aggarwal and Lu](https://arxiv.org/abs/2610.00545v3) for context, including the latter's threshold near $0.4704$.
 
 ## Reproduction
 
-From the repository root, run the following commands with Python 3.8 or later and assertions enabled. The verifier uses only the standard library.
+Run from this directory with Python 3.8 or later and assertions enabled. The verifier uses only the standard library and reads no external files.
 
-```sh
+~~~sh
+python3 -I -B verify.py
 shasum -a 256 -c SHA256SUMS.txt
-python3 verify.py
-```
+~~~
 
-- The monotone checks cover matching, signed greedy optimization, density witnesses, both diagonal estimates, feasible probes, the shifted logarithmic and Euclidean updates, and lower-bound transcripts. For changing laws the scheduled checks use five steps with a measured endpoint correction. The Euclidean tests include two full-length changing walks.
-- The non-monotone checks use rational interval bounds for the schedule. Two rank-one profiles on the prescribed grid track scalar inclusion, omission and cost. A separate rank-two directed cut checks the full normalized action and signed field on that grid. Its value lies between 0.402122200309707699890 and 0.402122200309707699892.
-- Six short-grid experiments use their own measured factors for the comparison and moment checks. Additional tests cover deletion, support thinning, update inequalities, binary observations and hidden cuts. Appendix A explains the scope. The general proofs are analytic. The script does not implement the full online optimizer.
+- The monotone suite checks the scheduled and Euclidean walks, diagonal bounds, probe moments, updates, density witnesses and small lower-bound transcripts.
+- The general comparison uses rational series bounds at 2,001 nodes, analytic interpolation and a separate directed-decimal enclosure on 32,768 closed cells. The optimized scalar bound in Appendix B applies only to the specified mixture class.
+- Finite examples test both batch modes, signed internal scores, collisions, nonuniform deletion and short single-exchange grids. The action-space tests include the smoothing polynomial, small hidden matchings, contraction products and private ordered prefixes.
+- Appendix D specifies the scope of the checks. The universal inequalities and stochastic arguments are analytic. The verifier does not run the full online optimizer or establish a formal proof.
 
-Build the paper with `tectonic main.tex`. Rebuilding the PDF may change its metadata and checksum.
+Build the manuscript with Tectonic by running the following command.
+
+~~~sh
+tectonic main.tex
+~~~
+
+Rebuilding can change PDF metadata and therefore its checksum. The manifest covers the PDF, source, verifier, README and citation file.

@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-29",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "creators": [
     {
       "name": "Peng, Qian",
@@ -14,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "A learner plays one independent set of a rank-$k$ matroid on $n$ elements per round and observes only its reward. We give horizon-independent bounds on signed regret against the best fixed independent set for submodular rewards in $[0,1]$. For monotone rewards the discount is $1-1/e$. Without monotonicity it is $201/500=0.402$. Against oblivious sequences the respective expected bounds are $O(\\min\\{T,(nk^2)^{1/3}T^{2/3},n^3k^2\\})$ and $O(\\min\\{T,nk^2\\})$. For each class, one event of high probability controls every horizon against a nonanticipating adversary. The algorithms use an independence oracle and require neither a horizon nor a confidence level. In the monotone case, retaining diagonal exchanges pays for exploration. In the general case, nested restrictions of one random base reduce the cost of delaying insertions and yield a one-round factor of $0.4021$. Random subsets of the sets used to estimate marginals control the variance. We characterize zero minimax regret for monotone rewards, prove dimension-dependent lower bounds for both classes and give an elementary obstruction to discounts above one half without monotonicity. The accompanying verify.py script checks the schedule inequalities and finite examples of the exchange walks, observation laws, updates and lower bounds using integer and rational arithmetic.",
+  "description": "For nonnegative submodular rewards over the independent sets of a rank-$k$ matroid on $n$ elements, we give a polynomial-work learner with horizon-independent $0.4185$-regret. Each round it plays one independent set and observes only its reward. With probability at least $1-\\delta$, the signed regret against the best fixed independent set on the realized sequence is $O(nk+n\\log(|\\mathcal I|/\\delta))$ simultaneously over all horizons against a nonanticipating adaptive adversary. The learner needs neither the horizon nor the confidence level. At $n=2k$ the optimal worst-case dimension cost at this factor is $\\Theta(k^2)$ in expectation and at sufficiently high fixed confidence. The proof retains the full integral of intersection values during deletion and estimates a vector of signed marginals using one feasible thinning. The offline corollary queries only independent sets. At $n=2k$, requiring both plays and comparators to be original bases incurs $\\exp(\\Theta_\\alpha(k))$ dimension cost at each fixed factor $0<\\alpha<1$. When plays must have size at least $k-r(k)$, a positive constant factor with polynomial dimension cost exists for all sufficiently large ranks exactly when $\\liminf_k r(k)/k>0$. For monotone rewards we obtain horizon-independent regret at $1-1/e$ and characterize zero minimax regret by the minimum rank density of a nonempty set of nonloops.",
   "related_identifiers": [
     {
       "identifier": "https://github.com/zxcipo753/horizon-independent-one-point-adversarial-matroid-submodular-bandits",
