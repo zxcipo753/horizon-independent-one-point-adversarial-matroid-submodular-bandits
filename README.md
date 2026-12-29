@@ -1,6 +1,6 @@
 # Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids
 
-Qian Peng and Peiwei Wu · December 29, 2026 · v1.2.0  
+Qian Peng and Peiwei Wu · December 29, 2026 · v1.2.1
 Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
 [Paper](main.pdf) · [LaTeX source](main.tex) · [Verifier](verify.py) · [Repository](https://github.com/zxcipo753/horizon-independent-one-point-adversarial-matroid-submodular-bandits) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.25750041)
@@ -25,7 +25,7 @@ The practical constants are very large. The proof permits $10^{64}$ batches, $C_
 | --- | --- | --- |
 | Independent sets, general rewards | A finite comparison at $0.41852$ leaves $0.41851765740167408$ after learning and concentration losses. The offline algorithm queries only independent sets. | Sections 2–5 and 12, Appendix A |
 | Original bases for both learner and comparator | At $n=2k$, each fixed $0<\alpha<1$ costs $\exp(\Theta_\alpha(k))$ in expectation and at fixed high confidence. | Sections 13–14 |
-| Independent sets of size at least $k-r(k)$ | For $k\ge2$ one can achieve $0.4185\,r(k)(r(k)-1)/(k(k)-1)$ against all independent sets. At $n=2k$ some positive constant factor has polynomial dimension cost exactly when $\theta_*=\liminf_k r(k)/k>0$. | Section 15 |
+| Independent sets of size at least $k-r(k)$ | For $k\ge2$ one can achieve $0.4185\,r(k)(r(k)-1)/(k(k-1))$ against all independent sets. At $n=2k$ some positive constant factor has polynomial dimension cost exactly when $\theta_*=\liminf_k r(k)/k>0$. | Section 15 |
 | Independent sets, monotone rewards | At $1-1/e$ the oblivious expected bound is $O(\min\{T,(nk^2)^{1/3}T^{2/3},n^3k^2\})$. A simultaneous adaptive bound and an exact zero-minimax criterion also hold. | Sections 6–11 |
 
 The tilted learner for bounded noisy observations and the minimum-size guarantee may require exponential work. The conditional payoff mean must hold given the complete pre-observation experiment, including latent scores. The optimum at intermediate slot fractions remains open.
@@ -37,6 +37,26 @@ The tilted learner for bounded noisy observations and the minimum-size guarantee
 With unrestricted offline set values, [Aggarwal and Du, Corollary 6.4](https://arxiv.org/abs/2610.21072v3) give $2\sqrt3-3-\varepsilon$, exceeding $0.4541$ at $\varepsilon=0.01$. [Aggarwal and Lu](https://arxiv.org/abs/2610.00545v3) use additional projection and decomposition operations. [Correia](https://doi.org/10.5281/zenodo.25274803) reports a deterministic $4/9-\varepsilon$ guarantee. These are comparison results only.
 
 The compulsory-base example refines [Vondrák's directed matching](https://doi.org/10.1137/110832318). Appendix C's $0.47730243708\ldots$ is the two-head invariant-density family limit. See [Feldman and Kuhnle on bicriteria maximization](https://arxiv.org/abs/2507.10248), [their stronger hardness result](https://arxiv.org/abs/2610.07387v2) and [Aggarwal and Lu](https://arxiv.org/abs/2610.00545v3) for context, including the latter's threshold near $0.4704$.
+
+## Stage-1 Lean 4 companion
+
+The separate archive `Bandits-lean4-stage1-v121.tar.gz` proves **10 of 22 numbered results for their stated inputs**. These are Theorems 7, 22 and 23 and Lemmas 8, 9 and 13–17. Theorem 7 uses finite draws and unrestricted state. The binary lower bounds also cover arbitrary probability spaces of private tapes.
+
+Theorems 1, 4, 5 and 6, Corollaries 2 and 3, Propositions 10, 18, 20, 25 and 26, and Lemma 24 have partial proofs. In particular, the adaptive bound assumes a process with the stated moment and path estimates. The archive leaves open the construction of the efficient learners, their full oracle and random-bit costs, and the integration of the component estimates. The quadratic lower bound is proved. The matching upper bound still requires Theorem 1.
+
+With the archive alongside `main.tex` and `verify.py`, run the following commands from the manuscript directory, using a fresh directory for extraction.
+
+```sh
+mkdir Bandits-stage1
+tar -xzf Bandits-lean4-stage1-v121.tar.gz -C Bandits-stage1
+(
+  cd Bandits-stage1
+  shasum -a 256 -c SHA256SUMS
+  python3 -B -W error check_scope.py ..
+)
+```
+
+The scope check matches the manuscript and verifier against one of two pinned source pairs, then checks all 22 statement blocks and their line ranges. See `SCOPE.md` in the archive for the hypotheses of each result. These checks inspect archived evidence. The finite computations in `verify.py` are independent of the Lean proofs.
 
 ## Reproduction
 
@@ -55,7 +75,7 @@ shasum -a 256 -c SHA256SUMS.txt
 Build the manuscript with Tectonic by running the following command.
 
 ~~~sh
-tectonic main.tex
+SOURCE_DATE_EPOCH=1798502400 TZ=UTC tectonic -Z deterministic-mode main.tex
 ~~~
 
-Rebuilding can change PDF metadata and therefore its checksum. The manifest covers the PDF, source, verifier, README and citation file.
+A different Tectonic or TeX resource bundle may change the PDF checksum. The manifest covers the PDF, source, verifier, README and citation file.

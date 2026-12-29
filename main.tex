@@ -3244,9 +3244,16 @@ product through rank 100. These finite tests neither run the prescribed
 $10^{64}$ batches nor prove the general stochastic, oracle-complexity
 or lower-bound arguments. Those arguments are analytic.
 
+\subsection*{Formalization}
+{\small
+The Lean 4 archive \texttt{Bandits-lean4-stage1-v121.tar.gz} proves 10 of 22 results for their stated inputs
+(Theorems 7, 22, 23 and Lemmas 8, 9, 13--17). For Theorems 1, 4--6, Corollaries 2, 3, Propositions 10, 18, 20,
+25, 26 and Lemma 24 it proves only components or conditional bounds. Learner construction, full oracle
+and random-bit costs and integration remain open in Lean. The \texttt{verify.py} checks are separate.\par}
+
 \clearpage
 \section*{Author contributions and use of AI}
-Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{99}
 
