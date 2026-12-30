@@ -2,8 +2,7 @@
   "title": "Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-30",
-  "version": "1.3.0",
+  "publication_date": "2026-12-29",
   "license": "cc-by-4.0",
   "creators": [
     {
@@ -15,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "For nonnegative submodular rewards on a matroid, a learner can achieve horizon-independent $0.4185$-regret with polynomial work and one feasible play per round. It observes only the reward of that independent set. A single high-probability event covers every horizon against a nonanticipating adaptive adversary. When the ground set has size twice the rank $k$, the optimal worst-case dimension cost at this factor is $\\Theta(k^2)$, both in expectation and at sufficiently high fixed confidence. The proof retains the intersection values along a deletion process and estimates many signed marginals from one thinned set. The offline corollary queries only independent sets. At $n=2k$, requiring original bases costs $\\exp(\\Theta_\\alpha(k))$ at every fixed factor $0<\\alpha<1$. At this size, allowing $r(k)$ empty slots gives a positive constant factor with polynomial dimension cost exactly when $\\liminf_k r(k)/k>0$. For monotone rewards we obtain horizon-independent regret at $1-1/e$ and characterize the matroids with zero minimax regret.",
+  "description": "With one independent set and its reward per round, the minimax expected $0.4185$-regret for submodular functions $f_t:2^E\\to[0,1]$ on rank-$k$ matroids with $n$ elements is $\\Theta(\\min\\{T,L\\})$, where $L=nk$ against oblivious adversaries and $L=nk\\log(en/k)$ against nonanticipating adaptive adversaries. The comparator is the best fixed independent set on the realized sequence. In each case the optimal bound simultaneous over all horizons with probability $1-\\delta$ is $\\Theta(L+n\\log(1/\\delta))$. These orders hold for all positive ranks as $n$ grows and $0<\\delta<1/40$, even on uniform matroids. One learner with polynomial work per round attains them by integrating intersection values along a deletion process and estimating many signed marginals from a single thinned set. With retuned parameters and a finer discretization the same orders hold at $0.41853445$. The offline algorithm queries only independent sets. At $n=2k$, requiring original bases for both play and comparison raises the dimension cost to $\\exp(\\Theta_\\alpha(k))$ at every fixed factor $0<\\alpha<1$. Allowing $r(k)$ empty slots gives a positive constant factor with polynomial dimension cost exactly when $\\liminf_k r(k)/k>0$. For monotone rewards we obtain horizon-independent regret at $1-1/e$ and characterize the matroids with zero minimax regret.",
   "related_identifiers": [
     {
       "identifier": "https://github.com/zxcipo753/horizon-independent-one-point-adversarial-matroid-submodular-bandits",
@@ -23,5 +22,6 @@
       "scheme": "url",
       "resource_type": "software"
     }
-  ]
+  ],
+  "version": "1.2.1"
 }

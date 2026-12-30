@@ -6,6 +6,7 @@
 \hypersetup{pdftitle={Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids},
   pdfauthor={Qian Peng and Peiwei Wu}}
 \newtheorem{theorem}{Theorem}
+\newtheorem*{ranklaw}{Rank and confidence theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -36,20 +37,28 @@
 \maketitle
 
 \begin{abstract}
-For nonnegative submodular rewards on a matroid, a learner can achieve
-horizon-independent $0.4185$-regret with polynomial work and one feasible
-play per round. It observes only the reward of that independent set.
-A single high-probability event covers every horizon against a
-nonanticipating adaptive adversary. When the ground set has size twice
-the rank $k$, the optimal worst-case dimension cost at this factor is
-$\Theta(k^2)$, both in expectation and at sufficiently high fixed confidence.
-The proof retains the intersection values along a deletion process and
-estimates many signed marginals from one thinned set. The offline
-corollary queries only independent sets. At $n=2k$, requiring original bases costs $\exp(\Theta_\alpha(k))$ at every fixed factor $0<\alpha<1$.
-At this size, allowing $r(k)$ empty slots gives a positive constant factor with
-polynomial dimension cost exactly when $\liminf_k r(k)/k>0$.
-For monotone rewards we obtain horizon-independent regret at $1-1/e$
-and characterize the matroids with zero minimax regret.
+With one independent set and its reward per round, the minimax
+expected $0.4185$-regret for submodular functions $f_t:2^E\to[0,1]$
+on rank-$k$ matroids with $n$ elements is
+$\Theta(\min\{T,L\})$, where $L=nk$ against oblivious adversaries
+and $L=nk\log(en/k)$ against nonanticipating adaptive adversaries.
+The comparator is the best fixed independent set on the realized
+sequence.
+In each case the optimal bound simultaneous over all horizons
+with probability $1-\delta$ is $\Theta(L+n\log(1/\delta))$.
+These orders hold for all positive ranks as $n$ grows and
+$0<\delta<1/40$, even on uniform matroids. One learner with
+polynomial work per round attains them by integrating intersection values along a deletion process and
+estimating many signed marginals from a single thinned set.
+With retuned parameters and a finer discretization the same orders
+hold at $0.41853445$. The offline algorithm queries only independent
+sets. At $n=2k$, requiring original bases for both
+play and comparison raises the dimension cost to
+$\exp(\Theta_\alpha(k))$ at every fixed
+factor $0<\alpha<1$. Allowing $r(k)$ empty slots gives a positive
+constant factor with polynomial dimension cost exactly when
+$\liminf_k r(k)/k>0$. For monotone rewards we obtain horizon-independent
+regret at $1-1/e$ and characterize the matroids with zero minimax regret.
 \end{abstract}
 
 \section{Introduction}
@@ -137,10 +146,59 @@ signed regret and for simultaneous bounds at any fixed
 $0<\delta<1/40$. Even at a fixed horizon the worst-case expected
 order is $\Theta(\min\{T,k^2\})$ as $k$ grows.
 \end{corollary}
-For the lower bounds see Section~\ref{sec:labels}. The expectation
-bound in the adaptive model follows by integrating the tail. The lower
-examples are oblivious and use exact feedback. They do not determine
-the dependence on arbitrarily small $\delta$.
+At $n=2k$ both dimension terms in \eqref{eq:adaptive-dense} are
+$O(k^2)$ at fixed confidence. Their roles differ as $n/k$ or
+$1/\delta$ grows.
+
+\paragraph{What changes when the adversary adapts?}
+For each of the two adversary classes let $V(T)$ be the minimax
+expected signed regret at horizon $T$ and let $D_\delta$ be the
+infimum over learners of a bound that holds at all horizons on a
+single event of probability at least $1-\delta$. Both quantities
+take the worst case over matroids of size $n$ and rank $k$. Write
+$\mathrm{obl}$ for oblivious and $\mathrm{ad}$ for nonanticipating
+adaptive adversaries. The maximum in \eqref{eq:reg} is inside the
+expectation in both games.
+
+\begin{ranklaw}
+For $0.402\le\beta\le0.4185$, put
+$L_{\mathrm{obl}}=nk$ and $L_{\mathrm{ad}}=nk\log(en/k)$.
+For either class $i\in\{\mathrm{obl},\mathrm{ad}\}$,
+\begin{equation}\label{eq:rank-confidence}
+ \begin{aligned}
+ V_i(T)&=\Theta\big(\min\{T,L_i\}\big),\\
+ D_{\delta,i}&=\Theta\big(L_i+n\log(1/\delta)\big).
+ \end{aligned}
+\end{equation}
+These orders hold uniformly for all sufficiently large $n$,
+$1\le k\le n$, $T\ge1$ and $0<\delta<1/40$.
+The learner of Theorem~\ref{thm:dense} achieves all four upper bounds.
+All lower bounds hold already on the uniform matroid.
+\end{ranklaw}
+
+Thus even at rank one the expected dimension cost grows from order
+$n$ to order $n\log n$ under adaptation. For an oblivious sequence
+one need only protect a deterministic list of comparators, chosen
+at geometrically spaced values of the optimum. An adaptive adversary
+can retire labels after a prescribed number of selections.
+The learner earns little from marked labels before retirement,
+yet many groups retain a marked label throughout the game. A fixed
+comparator chosen in hindsight can use one such label per group.
+Section~\ref{sec:rank-confidence} proves these assertions. It also
+treats the opposite extreme $k=n$, where a learner can play any
+subset. There we hide which ends of directed edges to leave out.
+
+Two endpoints help interpret the discount. Both expected orders
+hold even on uniform matroids at every fixed $1/4<\beta\le0.4185$.
+On the free matroid $1/4$ is the largest discount giving zero
+minimax expected regret in every dimension. If instead
+$n\ge(1+\varepsilon)k$ for fixed $\varepsilon>0$, the oblivious
+expected order in the worst case over all matroids persists at
+every fixed $0<\beta\le0.4185$. We give these refinements
+at the end of Section~\ref{sec:rank-confidence}. Appendix~\ref{sec:saddle}
+also shows how to approach the best factor of our scalar comparison
+from below. In particular the same orders hold at $0.41853445$
+with larger constants.
 
 \begin{corollary}[Feasible value queries]\label{cor:offline}
 A randomized polynomial-work algorithm for one nonnegative submodular
@@ -276,6 +334,11 @@ can both vanish, as for the directed cut above with comparator $\{a\}$.
 Their Lemmas~G.1--G.4 develop the exchange comparison, three deletion
 chains, a delayed walk with dummy replacement and the omission integral.
 
+Under the same restriction to independent-set feedback, the
+oblivious expected bound in \cite[(53)]{qa} is $O(nk^2)$ at each
+fixed discount strictly below $\alpha_*$. Here it is $O(nk)$
+at $0.4185$.
+
 The nested restrictions analyzed in Appendix~\ref{sec:saddle} and
 the hidden-label argument in Section~\ref{sec:labels} are our starting
 points. In the nested schedule, delaying only columns of high inclusion
@@ -286,6 +349,53 @@ surviving exchanges reduces the dimension cost at $n=2k$ from the
 cubic order of a single-coordinate analysis to the quadratic lower
 bound. Our proofs of the comparisons and the online bounds are
 self-contained.
+
+\paragraph{Which lower bounds transfer?}
+Tajdini, Jain and Jamieson~\cite[Theorem~2.1]{tjj} study stochastic
+cardinality-constrained maximization with a robust greedy benchmark.
+A lower bound against that stronger benchmark need not force a
+shortfall against a fixed fraction of the optimum. Similarly, the
+high-probability lower bound of Gerchinovitz and
+Lattimore~\cite[Theorem~1]{gl} compares losses to the best arm
+without a discount. Our reference experiment in
+Section~\ref{sec:rank-confidence} keeps track of the unobserved
+comparator payoff when changing the law of the observed bit. This
+gives a confidence lower bound even when the learner can play
+arbitrary subsets.
+
+Bacchiocchi, Cesari and Colomboni~\cite[Theorem~2 and Corollary~1]{bcc}
+establish the extra logarithmic cost of adaptation at high confidence
+for ordinary bandits and give a sharp bound for linear losses on
+sets of prescribed size. Their lower bound is for undiscounted loss
+regret at sufficiently large horizons. Subtracting a fixed fraction
+of the comparator's cumulative reward can erase such a gap.
+We use their device of retiring frequently selected items, with
+binary rewards for hitting a group and a separate count of the
+groups still represented. This forces a constant shortfall per
+round up to the dimension cost, even with all smaller plays allowed.
+
+For the same linear action space, Dewasurendra~\cite[Corollary~6
+and Theorem~7]{dew} separates expected regret on fixed sequences
+from realized regret under adaptation by controlling the number
+of possible hindsight winners. The sparse tests below use related
+independent marks and a comparison with a reference observation law.
+In our game the feedback must be the value of a submodular function
+on the played set. The hard tests pay for the first hit within a
+group. They allow a large multiplicative gap while remaining bounded
+even on dependent sets.
+
+At rank one the adaptive lower bound can also be read off from
+Baliga~\cite[Theorem~1, Corollary~2 and (4)]{baliga}. For $n$ arms
+and $T=\lfloor c n\log n\rfloor$, those results give both expected
+undiscounted regret and a fixed-confidence quantile above $0.9T$
+for small enough fixed $c>0$ and large $n$. Indeed the limiting
+fraction solves $J_\infty(x)=1/c$, where
+$J_\infty(x)=\min_{0\le q\le1-x}\kl(q\Vert q+x)$ is finite at $0.9$.
+The binary instances extend to sets by paying for any hit on a
+rewarding arm. An empty play can be simulated by pulling a fixed arm
+and hiding its observation, which can only increase the simulator's
+earnings. Discounting loses at most $(1-\beta)T$. Our arguments
+below prove the bounds for all ranks independently.
 
 \paragraph{Offline comparisons.}
 Stronger approximation factors are available with general set-value
@@ -1306,7 +1416,29 @@ $\epsilon_t$. This comparison starts afresh at each actual state, and \eqref{a:2
 nominal coefficients on every path. Work and storage per round are polynomial in
 $n,k,\log(t+1)$ in the oracle arithmetic model.
 
+\paragraph{Bounded observations with polynomial work.}
+For positive rank the learner of Theorem~\ref{thm:dense} also works
+under the conditional mean assumption of Section~\ref{sec:tilt},
+with the bounds of that theorem. Given the complete experiment
+before the observation, the field-branch bit has conditional first
+and second moments both equal to $f_t(S_t)$. In particular the
+bound by $M(W^\circ)$ in \eqref{a:27} still applies, even if the
+observed payoff can exceed that maximum. The other estimates use
+only the conditional mean and $Y_t^2\le Y_t$. For the finite draws
+couple observations identically on matching pre-observation histories,
+extending the observation law on unused ideal histories with the
+specified mean. Since $N\le2n$ and all $2^k$ subsets of a base
+belong to $\I$, \eqref{eq:adaptive-dense} already gives the order
+in Proposition~\ref{prop:noisy} with polynomial work. We give the
+tilted proof there as well because its weights can be transported
+across different contractions in Section~\ref{sec:slots}.
+
 \subsection{Offline extraction}\label{sec:offline}
+In both offline constructions a value query returns the exact value.
+We compare returned values and compare a value to a rational multiple
+of a previously obtained scale. For rational answers the bit cost
+also depends on their encoding lengths.
+
 \begin{proof}[Proof of Corollary~\ref{cor:offline}]
 At rank zero return $\varnothing$. Otherwise let $w$ be the maximum of the empty value and nonloop singleton values. If zero, all
 feasible values vanish by subadditivity. Otherwise repeat the same function scaled by
@@ -1909,6 +2041,8 @@ deterministic item yields expected regret at least
 Here $k(s+1)\le n$ and $\lfloor v\rfloor\ge v/2$ for $v\ge1$.
 To obtain the stronger dimension dependence in \eqref{eq:lower}, we
 make the same scalar carry information about several hidden items.
+Section~\ref{sec:rank-confidence} also gives the larger lower bound
+on uniform matroids whenever $k/n$ stays below $\alpha$ by a fixed gap.
 
 \subsection{A partition matroid with hidden labels}\label{sec:hidden}
 
@@ -2376,6 +2510,402 @@ coloops and an equal number of loops. Together with Theorem~\ref{thm:dense} and 
 preceding label bound
 this proves Corollary~\ref{cor:dimension}.
 
+\subsection{The joint cost of rank and confidence}\label{sec:rank-confidence}
+
+Fix $0.402\le\beta\le0.4185$. We prove \eqref{eq:rank-confidence}.
+The adaptive upper bounds follow from Theorem~\ref{thm:dense} and
+$|\I|\le(en/k)^k$, obtained by weighting the binomial sum by
+$(k/n)^j\ge(k/n)^k$ for $j\le k$. The theorem also gives the
+oblivious expectation bound.
+
+\paragraph{Protecting a list fixed before play.}
+Fix the oblivious sequence. For a deterministic horizon $s$ and
+a maximizer at $s$, the single-comparator argument following
+\eqref{a:28} gives, except with probability $\xi$,
+\[
+ \sum_{t\le s}Y_t\ge \beta'\opt_s-1-C_1Nk-C_2N\log(1/\xi),
+ \qquad \beta'=0.41851 .
+\]
+The strict margin over $\beta$ lets us check only a sparse list
+of horizons. Choose $a>1$ with $0.4185a<\beta'$ and put
+$B=C_2N$. For each $j\ge0$ use the first horizon $s_j$ with
+$\opt_{s_j}\ge Ba^j$, if it exists. These horizons and their
+comparators are fixed before play. Take $\xi_j=\delta 2^{-j-1}$
+and intersect the success events. Whenever
+$Ba^j\le\opt_T< Ba^{j+1}$, nonnegative earnings through $T$
+dominate those through $s_j$, so
+\[
+ R_\beta(T)\le 1+C_1Nk+B\log(1/\delta)
+   +B\big((j+1)\log 2-(\beta'-a\beta)a^j\big).
+\]
+The last parenthesis is bounded above uniformly in $j$. If
+$\opt_T<B$, the trivial bound $B$ suffices. This gives the
+oblivious simultaneous upper bound. Conditioning on an independent
+random sequence gives the same result.
+
+For the lower bounds we first treat the two terms present even
+without adaptation. We then show how adaptation adds the logarithm
+when $n/k$ grows.
+
+\paragraph{Sparse ranks and binary hit tests.}
+All lower bounds in \eqref{eq:rank-confidence} use the uniform matroid. Put
+$m=\lfloor n/k\rfloor$. If $m\ge16$, distinguish $k$ disjoint
+groups of $m$ labels each, ignoring any leftovers in the hit tests.
+The groups impose no feasibility restrictions. A play may take
+as many as $\min\{k,m\}$ labels from one group.
+
+Mark the $km$ labels independently with probability $\pi$ each,
+writing $Z_i$ for the mark of label $i$. Initially all labels are
+active. In each of $H$ rounds use the nonempty indicator with
+probability $b=1/32$, zero with probability $b$, and otherwise,
+with probability $c=30/32$, test a uniform group. Its test pays
+one if the set contains any active marked label in that group.
+Use independent choices before play and zeros after $H$. All these
+functions are normalized, binary, monotone and submodular on $2^E$.
+We will either keep all labels active or retire them permanently
+according to past plays.
+
+For each label let $P_i^0,P_i^1$ be the joint laws of the learner's
+tape, the other marks and the history of plays and observed bits
+through $H$, conditional on $Z_i=0,1$ respectively. At a common
+history the active labels are identical in the two experiments.
+Toggling $Z_i$ changes the bit mean by at most $c/k$ and only on
+a play containing $i$. Nonempty plays have means in $[b,1-b]$.
+As in \eqref{eq:kl}, with $N_i$ the number of plays containing $i$,
+\begin{equation}\label{eq:retire-kl}
+ \KL(P_i^0\Vert P_i^1)\le\frac{34}{k^2}\E_{P_i^0}N_i,\qquad
+ \frac1{km}\sum_i\KL(P_i^0\Vert P_i^1)
+ \le\frac{34H}{(1-\pi)k^2m}.
+\end{equation}
+Indeed $(1-\pi)\E_{P_i^0}N_i\le\E N_i$ and $\sum_i N_i\le kH$.
+The two laws compared here omit the hidden group draws and the
+unobserved functions.
+
+Following the sparse marking idea in \cite[Corollary~6]{dew},
+first take $\pi=1/m$, no retirements and
+$H=\min\{T,\lfloor k^2m/4096\rfloor\}$, positive for large $n$.
+By the variation bound following \eqref{eq:kl} applied to $N_i/H$
+and Cauchy--Schwarz, the mean fraction of slots occupied by marks is
+\[
+ \frac{\pi}{kH}\sum_i\E_{P_i^1}N_i
+ \le \frac{\pi}{1-\pi}
+       +\pi m\sqrt{\frac{17H}{(1-\pi)k^2m}}<\frac3{20}.
+\]
+Averaged over $H$ rounds, the expected reward is at most $b+3c/20$,
+since the number of groups hit is at most the number of selected
+marks. A fixed base taking a mark from every group that has one
+earns at least $b+c(1-(1-1/m)^m)\ge b+3c/5$ in mean. Thus the
+expected shortfall per active round exceeds $3/100$.
+
+\paragraph{Dense ranks and oriented cuts.}
+Suppose $n<16k$. Use the uniform matroid of rank $k$.
+Among its elements form $m=\lfloor k/2\rfloor$ disjoint pairs,
+with no extra constraint on a pair. Independently orient each
+pair by a uniform sign. Write $A$ for the $m$ sources and $B$
+for the $m$ sinks. In each of
+\[
+ H=\min\{T,1+\lfloor m^2/2^{20}\rfloor\}
+\]
+active rounds, choose the nonempty-set indicator with probability
+$1/32$, zero with probability $1/32$, and otherwise the directed
+cut $\1_{\{a\in S,\ b\notin S\}}$ for independent uniform $a\in A$
+and $b\in B$. Use fresh choices given the orientation, all made
+before play, and zero thereafter. All functions are binary and
+submodular on the entire power set. The feasible set $A$ maximizes
+each one and earns $31/32$ in mean on an active round.
+
+For a play $S$ let $z=|S\cap(A\cup B)|/(2m)$ and put
+$D=|S\cap A|-|S\cap B|=\sum_i X_i$, where $X_i$ is the signed
+difference of the two membership indicators in pair $i$, source
+first. The conditional chance of cutting the random edge is
+\begin{equation}\label{eq:oriented-cut}
+ \frac{|S\cap A|}{m}\left(1-\frac{|S\cap B|}{m}\right)
+ = z(1-z)+\frac{D}{2m}+\frac{D^2}{4m^2}.
+\end{equation}
+Matching the two classes in size does not fix the cut probability.
+Even if $\E D=0$, a play correlated with the signs could gain
+through the quadratic term.
+
+Fix the learner's tape and all signs except sign $i$. Flipping
+this sign changes each factor on the left of \eqref{eq:oriented-cut}
+by at most $1/m$. At any common history the two feedback means
+therefore differ by at most $2/m$ and lie in $[1/32,31/32]$
+unless the play is empty, when both are zero. By the argument
+of \eqref{eq:kl}, the transcript divergence before active round
+$t$ is at most $256(t-1)/m^2$. Hence the total variation distance
+is at most $\sqrt{128(t-1)}/m\le1/64$.
+
+For the same transcript, $X_i$ reverses sign and $X_j$ for
+$j\ne i$ is unchanged. Averaging the two laws against any such
+sign-reversing statistic in $[-1,1]$ gives absolute mean at most
+their total variation distance, by the half-sum formula for that
+distance. Apply this to $X_i$ and to $X_iX_j$. Restoring all signs
+and the tape yields
+\[
+ \E D\le m/64,\qquad \E D^2\le m+m(m-1)/64 .
+\]
+For $m\ge64$, the mean in \eqref{eq:oriented-cut} is at most
+$1/4+1/128+1/128=17/64$. The expected shortfall per active round
+is at least
+\[
+ 0.402\cdot31/32-1/32-(30/32)(17/64)>3/100 .
+\]
+In both rank ranges averaging selects a deterministic sequence
+with $\E R_\beta(T)>3H/100$. Since $R_\beta(T)\le H$,
+the probability of regret at least $H/200$ exceeds $1/40$.
+This proves the expected lower bound at every $T$ and, on taking
+the entire active horizon, the $nk$ term of \eqref{eq:rank-confidence}.
+
+\paragraph{The confidence term.}
+For this argument use $T$ active rounds with no cutoff. If $n<16k$
+use the orientation above and put $s=m=\lfloor k/2\rfloor$.
+Otherwise use the $k$ groups of $m=\lfloor n/k\rfloor$ labels,
+now with one independent uniform mark in each group and no retirements.
+Put $s=km$ in this case. Thus $s=\Theta(n)$ in both cases. Let
+$\theta$ denote the secret, $O_\theta$ the sources or the marked
+labels, and $p_\theta(S)$ the feedback mean. For a fixed nonempty
+play use the reference mean
+\[
+ p_0(S)=
+ \begin{cases}
+  1/32+(30/32)z(1-z), & n<16k,\\
+  1/32+(30/32)\ell(S)/(km), & n\ge16k ,
+ \end{cases}
+\]
+where $\ell(S)$ counts selected group labels. Set $p_0(\varnothing)=0$.
+For every fixed feasible $S$,
+\begin{equation}\label{eq:null-square}
+ p_0(S)\le17/64,\qquad
+ \E_\theta (p_\theta(S)-p_0(S))^2\le1/s .
+\end{equation}
+Indeed, in the first case the difference has magnitude at most
+$|D|/m$ by \eqref{eq:oriented-cut}, and for a fixed play independent
+signs give $\E_\theta D^2\le m$. In the second case the number of
+hit groups is a sum of independent indicators with mean $\ell(S)/m$
+and variance at most that mean. Multiplication by $(30/32)^2/k^2$
+bounds the variance of the bit mean by $1/(km)$ since $\ell(S)\le k$.
+
+Let $\mathbb P$ be the true joint law of the tape, secret and
+functions, including plays and observations. Define a reference law
+$\mathbb Q$ with the same initial tape and secret. On each round
+draw the bit with mean $p_0(S_t)$, then draw the function from its
+true conditional law given the secret, play and bit. The learner
+sees only the bit. Thus under $\mathbb Q$ the play is independent
+of the secret, although the unobserved function need not be.
+The conditional function kernels cancel in the likelihood ratio.
+Factoring the transcript as in \eqref{eq:kl}, including the common
+initial law, gives
+\[
+ \KL(\mathbb Q\Vert\mathbb P)
+ =\sum_{t=1}^T\E_{\mathbb Q}\kl(p_0(S_t)\Vert p_\theta(S_t))
+ \le 34T/s .
+\]
+Here $32^2/31<34$ and empty plays cost zero. Using the same conditional
+function kernels also shows that replacing the bit law changes the
+conditional mean reward of $O_\theta$ by at most
+$|p_\theta(S_t)-p_0(S_t)|$. Its original mean is $31/32$.
+By \eqref{eq:null-square} and Cauchy--Schwarz, for $s\ge64$,
+\[
+ \E_{\mathbb Q}R_\beta(T)/T
+ \ge 0.402(31/32-1/\sqrt s)-17/64>1/16 .
+\]
+Consequently $\mathcal E=\{R_\beta(T)\ge T/32\}$ has
+$\mathbb Q(\mathcal E)\ge1/32$ since $R_\beta(T)\le T$.
+Grouping by $\mathcal E$ bounds the divergence below by
+$\mathbb Q(\mathcal E)\log(1/\mathbb P(\mathcal E))-\log 2$, since binary entropy
+is at most $\log 2$. Hence
+\[
+ \mathbb P(\mathcal E)\ge\exp\{-32(34T/s+\log 2)\}.
+\]
+For $0<\delta<2^{-64}$ take
+$T=\lfloor s\log(1/\delta)/4352\rfloor$. For all sufficiently
+large $n$ this is $\Theta(n\log(1/\delta))$, and the last probability
+exceeds $\delta$. Only the true law is used to select a deterministic
+oblivious sequence by averaging. For larger $\delta$ in the stated
+range the $nk$ term suffices. Taking the larger of the two lower
+bounds proves the oblivious lower bounds in \eqref{eq:rank-confidence}.
+
+\paragraph{An adaptive adversary that retires labels.}
+Return to the hit tests with $m=\lfloor n/k\rfloor$. We adapt the play-count cutoff
+and one-coordinate change of law of
+Bacchiocchi, Cesari and Colomboni~\cite[Section~5.4]{bcc}.
+See also the capped marks in the proof of \cite[Theorem~7]{dew}.
+Here a comparator needs survivors in many different groups.
+Even a large number of survivors concentrated in one group would
+give very little reward.
+
+If $m<2^{20}$ the oblivious lower bound suffices since
+$\log(en/k)$ is bounded. Otherwise take
+\[
+ \pi=1/1024,\qquad H=\min\{T,\lfloor k^2m\log m/1024\rfloor\}.
+\]
+If $H<\max\{m/100,64k\}$ then $H=T$ and the oblivious bound
+again suffices. In the remaining case retire each label after
+its $\lceil16H/m\rceil$-th selection. This uses only past plays.
+At most $km/16$ labels are retired by the end. The mean number
+of selections of active marks is at most
+$km\pi\lceil16H/m\rceil\le116\pi kH$, by counting selections
+separately for each mark. Hence the learner's expected reward,
+averaged over the $H$ active rounds, is at most $b+c/8$.
+
+Let $w$ be the expected fraction of groups with no active mark
+at the end. Let $A_i$ be the event that label $i$ is still active
+and no \emph{other} label of its group is both active and marked.
+Write $u,v$ for the averages over the $km$ labels of
+$P_i^0(A_i),P_i^1(A_i)$ respectively. Then
+\[
+ (1-\pi)u\ge w-1/16,\qquad m\pi v\le1 .
+\]
+Indeed in groups with no surviving mark every unretired label is
+unmarked and satisfies its event. In the other direction at most
+one label per group satisfies $A_i$ with $Z_i=1$. Choose a uniform
+index $i$ and retain just the indicator of $A_i$ in the two
+experiments. This is possible since the event only needs the
+history and the other marks. Grouping probabilities bounds the
+average divergence in \eqref{eq:retire-kl} below by
+$\kl(u\Vert v)\ge u\log(m\pi)-\log 2$. Thus
+\[
+ w\le\frac1{16}+
+ \frac{34H/(k^2m)+(1-\pi)\log 2}{\log(m\pi)}
+ \le\frac1{16}+\frac{68}{1024}+\frac1{10}<\frac14 .
+\]
+
+Select one surviving marked label in each group that has one,
+and complete arbitrarily to a base. Each selected survivor was
+active throughout. The groups with no survivor can depend on
+how often they were tested. To account for this dependence let
+$J_g$ count the rounds that used the hit test in group $g$.
+Its mean is $cH/k$ and its variance is at most $H/k$. Hence
+\[
+ \E\sum_g |J_g-cH/k|\le\sqrt{kH}.
+\]
+If $U$ groups retain a mark, their total test count is at least
+$cHU/k-\sum_g|J_g-cH/k|$ pathwise. Since $\E U=k(1-w)$,
+the expected reward of this single hindsight base is
+at least $H(b+3c/4)-\sqrt{kH}$. The expected shortfall averaged over these $H$
+rounds is at least
+\[
+ 0.402(b+3c/4-1/8)-(b+c/8)>3/100 .
+\]
+Fix the marks and the sequence of test types and groups by
+averaging, preserving the expected lower bound. The retirement
+rule still reacts to past plays, so this gives a deterministic
+nonanticipating adversary. As before, regret at least $H/200$
+has probability greater than $1/40$. This proves the adaptive
+lower bounds in \eqref{eq:rank-confidence}.
+
+\paragraph{The one-round threshold on uniform matroids.}
+Independent fair thinning on the free matroid gives a factor $1/4$
+by \eqref{a:2}, as in \cite[Theorem~2.1]{fmv}. Sampling a fixed
+number of elements gives the exact finite-dimensional answer.
+Allow arbitrary randomized strategies in this minimax calculation.
+For the uniform matroid of rank $1\le k\le n$ with $n\ge2$, put
+\[
+ a=\min\{k,\lfloor n/2\rfloor\},\qquad
+ p_{n,k}=\frac{a(n-a)}{n(n-1)} .
+\]
+The one-round minimax expected $\beta$-regret is
+$(\beta-p_{n,k})_+$. The minimax expected regret against oblivious
+sequences vanishes for all horizons exactly when $\beta\le p_{n,k}$.
+
+To see this, draw a uniform $a$-set $S$. For a fixed $O$ of size
+$0<d<n$, condition on $h=|S\cap O|$. The inside and outside
+parts are then independent uniform sets of their prescribed sizes.
+Apply Lemma~\ref{lem:mass} first to the outside additions with the
+inside part fixed, then to retention within $O$. This gives
+\[
+ \E f(S)\ge
+ \E\left[\frac h d\left(1-\frac{a-h}{n-d}\right)\right]f(O)
+ =p_{n,k} f(O).
+\]
+The coefficient counts the probability of including a fixed member
+of $O$ and excluding a fixed outsider. For $O=\varnothing$ or $E$
+the lemma gives $1-a/n$ or $a/n$, respectively, both at least
+$p_{n,k}$. Conversely, a uniform ordered pair of distinct elements
+defines a directed cut with optimum one. Its mean reward on any
+legal $s$-set is $s(n-s)/(n(n-1))\le p_{n,k}$. Averaging fixes a
+cut against any initial distribution. Use zero rewards thereafter
+for the lower bound, or repeat the uniform draw for the upper bound
+in the zero regime. The all-zero sequence forces zero. For $n=k=1$
+the threshold is $1/2$ by randomizing equally between the two sets
+and testing the indicators of presence and absence.
+
+\paragraph{Smaller discounts in expectation.}
+Since $p_{n,n}\to1/4$, this explains the dimension-uniform threshold.
+For fixed $\beta>1/4$, choose $0<b<1/2$ with
+$\beta(1-b)>b+(1-2b)/4$. Replace both probabilities $1/32$ in the
+orientation experiment by $b$ and the cut probability by $1-2b$.
+Use $H=\min\{T,1+\lfloor c m^2\rfloor\}$. The same one-sign
+comparison gives total variation at most
+$v=\sqrt{2c/(b(1-b))}$. By \eqref{eq:oriented-cut} the mean chance
+of cutting the edge is at most $1/4+3v/4+1/(4m)$. First choose
+$c>0$ sufficiently small, then $m$ sufficiently large, to retain
+a fixed positive shortfall per active round for $k\le n<16k$.
+
+For $n\ge16k$ take the original sparse hit tests with $\pi=1/m$
+and shorten the cutoff from $\lfloor k^2m/4096\rfloor$ to
+$\lfloor k^2m/65536\rfloor$. The bound on the mean fraction of
+marked slots drops below $1/10$. With the original $b=1/32$ and
+$c=30/32$, both
+\[
+ (b+3c/5)/4>b+c/10,\qquad
+ (b+3c/4-1/8)/4>b+c/8 .
+\]
+The second inequality applies to the unchanged retirement experiment.
+This gives both expected orders on uniform matroids for each fixed
+$1/4<\beta\le0.4185$.
+
+Finally consider the oblivious worst case over \emph{all} matroids.
+For any fixed $\varepsilon>0$ and $n\ge(1+\varepsilon)k$,
+let $0<\beta\le1$, $b=\beta/16$ and $\ell=\lceil8/\beta\rceil$.
+Use $r=\min\{k,\lfloor(n-k)/\ell\rfloor\}$ capacity-one classes
+with $m=1+\lfloor(n-k)/r\rfloor$ designated labels each, completing
+the matroid as in Section~\ref{sec:hidden}. For large $n$ we have
+$r=\Omega_{\beta,\varepsilon}(k)$ and $r^2m=\Theta_{\beta,\varepsilon}(nk)$.
+Use the nonempty indicator and zero with probability $b$ each and
+the uniform hidden-class signal with probability $1-2b$. For
+$H=\min\{T,1+\lfloor c r^2m\rfloor\}$, the null comparison in
+\eqref{eq:kl} now has coefficient at most $1/(b(1-b)r^2)$ per
+play of the tested label. Averaging over that label bounds the
+hit probability by $1/m+\sqrt{c/(2b(1-b))}\le\beta/4$ for small
+enough $c=c(\beta)>0$. The shortfall is at least
+$\beta(1-b)-b-\beta/4>0$ per active round. Averaging again fixes
+the sequence. The upper bound for $\beta\le0.4185$ follows by
+monotonicity in the discount.
+
+\paragraph{Monotone rewards on a uniform matroid.}
+For the monotone game at $\alpha=1-1/e$, the sparse construction
+already gives $\Omega(\min\{T,nk\})$ for $n\ge16k$. A different
+signal covers dense ranks up to the zero-value threshold of
+Theorem~\ref{thm:lower}. Put $g=\alpha-k/n>0$, $b=g/8$ and
+\[
+ H=\min\{T,1+\lfloor k^2 b(1-b)g^2/8\rfloor\}.
+\]
+Choose a uniform hidden $k$-set $A$. In each active round draw
+the nonempty indicator and zero with probability $b$ each, and
+otherwise pay for the presence of a uniform member of $A$.
+Make the draws independently given $A$ before play and use zeros
+thereafter. The common maximizing set $A$ earns $1-b$ in mean.
+
+For each $i$ couple $A$ conditional on $i\in A$ to its law given
+$i\notin A$ by swapping $i$ for a uniform outsider. The second law
+is uniform by symmetry. For each coupled pair and fixed learner
+tape the bit means on a common history differ by at most $1/k$.
+As in \eqref{eq:kl}, before each active round the total variation
+distance is at most
+$\sqrt{(H-1)/(2k^2b(1-b))}\le g/4$. Thus, after averaging,
+\[
+ \frac{\E|S_t\cap A|}{k}
+ =\frac1n\sum_i\Pr(i\in S_t\mid i\in A)
+ \le\frac1n\sum_i\Pr(i\in S_t)+g/4\le k/n+g/4 .
+\]
+The mean shortfall is at least $\alpha(1-b)-b-k/n-g/4\ge g/2$.
+Averaging fixes a sequence with expected regret at least $gH/2$.
+Consequently, for every fixed $\varepsilon>0$ and
+$k/n\le\alpha-\varepsilon$, the uniform matroid alone forces
+$\Omega_\varepsilon(\min\{T,nk\})$, since $k^2>nk/16$ in the
+remaining range. This does not match the monotone upper bound.
+
 \subsection{A paired hidden cut}
 
 The following elementary bound shows directly why the monotone
@@ -2586,7 +3116,9 @@ Lemma~\ref{lem:tilt} gives, simultaneously,
 This covers $n=0$ as well. Even the empty play may have positive
 realized regret when a noise bit is zero.
 
-For positive rank, remove loops and push the strictly positive law on
+For positive rank the polynomial-work proof in Section~\ref{sec:bits}
+already suffices. For the alternative proof, remove loops and push
+the strictly positive law on
 independent sets to canonically padded bases. Each real nonloop has
 $x_j>0$. Drop the dummy coordinates of the field and use length $n$,
 with zeros for loops. Use Proposition~\ref{prop:dense} before shifting
@@ -2776,6 +3308,13 @@ returns. All noncommon elements are unfrozen. Iterating for $r\ge2$ gives
 \end{equation}
 At $r=0,1$ the stated zero factor follows directly from
 nonnegativity, without multiplying a negative lower bound. This transformation uses no evaluations of the round's function.
+
+The factor in \eqref{hard:19} is exact for this transport. Take
+$k$ capacity-one pairs $\{a_i,b_i\}$, $B=\{b_i:1\le i\le k\}$
+and $O=\{a_i:1\le i\le k\}$. For the cut that pays for $a_1$
+in the absence of $b_2$, a completion can earn one only if the
+prefix misses both $b_1$ and $b_2$. This has probability
+$r(r-1)/(k(k-1))$, and the prescribed exchanges succeed on that event.
 
 For each prefix the remaining allowed real sets form the matroid on $E\setminus P$ with
 $S$ independent when $S\cup P$ is independent. Heredity is immediate and augmentation
@@ -3078,6 +3617,56 @@ are tight. Since $G=0$, their common value $P$ is attained after
 normalization and bounds every positive mixture by linearity.
 \end{proof}
 
+\paragraph{Approaching the restricted optimum.}
+Let $\Gamma$ denote the value in Proposition~26. For each fixed
+$\beta<\Gamma$, in particular $\beta=0.41853445$, the upper bounds
+of Theorem~\ref{thm:dense} hold with constants depending on $\beta$.
+For each fixed $0.402\le\beta<\Gamma$, all four estimates
+in \eqref{eq:rank-confidence} follow by using an intermediate discount
+between $\beta$ and $\Gamma$ in the list of horizons and the lower
+bounds at $0.402$.
+
+Indeed the minimum of $A/Z_0$ on $[0,1]$ depends continuously on
+$(H,\lambda)$ by uniform continuity on the compact parameter box
+of Section~\ref{sec:factor}. Choose terminating decimals in that box
+near the attaining pair so that the minimum exceeds a rational
+$\gamma>\beta$. It suffices to treat rational targets by increasing
+$\beta$ slightly if necessary. In Sections~\ref{sec:batch}--\ref{sec:measure} take
+$\rho=10^{-j}\le10^{-8}$ small enough that $H/\rho$ is integral.
+The full-batch error remains at most $100\rho$ in the units of
+\eqref{a:7}, since $d=\rho^4$ and $1/(Ld)=d$. The coverage loss
+in \eqref{a:14} is at most
+$2\lambda e^H(2+H/2)\rho<2\rho$, and $c(1)<0.19$ throughout the box.
+The measured walk and the $20\rho$ loss are unchanged. In the
+normalization use $Z\le Z_0+25\rho$ since $800\lambda<25$.
+Thus $(\min A-20\rho)/(Z_0+25\rho)>\gamma$ for sufficiently large $j$.
+
+The field weight still satisfies $\Lambda\le2$ by \eqref{a:17}
+and $e^H<4$. Take a fixed rational $0<q\le10^{-6}$ small enough
+that $(1-4q)(1-q)\gamma-q/4>\beta$. The estimates in
+Section~\ref{sec:learn} use the same formulas for $K,C_1,C_2$
+with these parameters. The measured grid points depend on $k$
+through $r_*$, but the number of points on each comparison grid is
+bounded in terms of $\beta$ alone. The same strict slack gives the
+offline extraction.
+
+For a concrete choice take
+\[
+ H=1.273971274,\quad\lambda=0.030143763,\quad
+ \rho=q=10^{-10},\quad\gamma=0.418534451 .
+\]
+At $z=0.8474215$ the degree-16 bounds of Section~\ref{sec:factor}
+give $0.67218605462<a<0.67218605464$ by testing $we^a=1$.
+Substitution gives $A(z)/Z_0>0.418534456$ and $|A'(z)|<10^{-8}$.
+The same quadratic lower bound gives $\min A/Z_0>0.418534455$.
+Thus
+\[
+ \frac{0.418534455-20\rho}{1+25\rho}>\gamma,\qquad
+ (1-4q)(1-q)\gamma-q/4>0.41853445 .
+\]
+Here $L=10^{80}$, $C_1=6.4\cdot10^{135}$ and $C_2=10^{149}$.
+This argument gives no bound at $\Gamma$ itself.
+
 \section{The two-head family and an invariant-density bound}\label{sec:heads}
 The number $0.47730243708\ldots$ below is the limit for the two-head
 invariant-density family. For comparison, Feldman and
@@ -3199,8 +3788,8 @@ tests use the stated parameters on a two-element rank-one instance
 and scaled parameters elsewhere.
 
 \paragraph{General rewards.}
-The program checks the tangent in Section~\ref{sec:factor} and the
-separate optimum in Appendix~\ref{sec:saddle} by rounding outwards
+The program checks the tangent in Section~\ref{sec:factor}, the
+restricted optimum and the second tangent in Appendix~\ref{sec:saddle} by rounding outwards
 at scale $10^{30}$. The quadratic bound also implies $A(z)>A(z_0)$
 for $|z-z_0|\ge0.0005$, since $A'(z_0)<0.03\cdot0.0005$.
 As an optional diagnostic, \texttt{--decimal} uses 32,768 closed cells
@@ -3211,12 +3800,21 @@ Directed arithmetic at 33 digits, with exponentials and logarithms
 moved one step outwards, gives a finite factor above $0.418529970709$
 independently of \eqref{a:20}. No proof uses this diagnostic.
 
-The 635 ternary submodular tables on three elements and selected
-four-element examples test 377 exchange bijections, 30 measured
-and 20 full signed score identities, repeated columns and 176,325
-deletion inequalities. Comparator tests use the active part of the
-comparator. The 8,255 collected comparisons and coverage tests use
-a short single-exchange grid with its own weights.
+Ternary submodular tables on three elements and selected four-element
+examples test exchange bijections, both signed score identities,
+repeated columns and deletion inequalities. Comparator tests use the
+active part of the comparator. The collected comparisons and coverage
+tests use a short single-exchange grid with its own weights.
+For Section~\ref{sec:rank-confidence} the program enumerates plays
+and orientations through four pairs. It checks \eqref{eq:oriented-cut},
+the one-sign changes and \eqref{eq:null-square} by summing over actual
+edges. It also changes the bit probabilities on the individual reward
+atoms and checks the comparator mean under the reference law.
+For uniform matroids it also evaluates the hypergeometric coefficient
+and the maximum directed-cut probability through size twelve.
+With two labels per group it checks the event counts for groups
+with no survivor and the change of a bit mean when one mark is
+toggled. Short feedback trees test counting with a two-play cutoff.
 
 \paragraph{Action spaces.}
 Checks cover cutoff joins, Hessian budgets, small matching vertices,
@@ -3227,13 +3825,21 @@ exchange inequalities and private prefixes. The contraction product
 is checked through rank 100.
 
 \subsection*{Formalization}
-The separate Lean 4 archive \texttt{Bandits-lean4-stage1-v121.tar.gz}
-proves 10 of 22 results for their stated inputs (Theorems 7, 22, 23 and
-Lemmas 8, 9, 13--17). It proves components or conditional bounds for
+The separate \href{https://github.com/zxcipo753/horizon-independent-one-point-adversarial-matroid-submodular-bandits/releases/download/v1.2.1/Bandits-lean4-stage1-v121.tar.gz}{Lean 4 archive}
+proves 10 of the 22 numbered results for their stated inputs
+(Theorems 7, 22, 23 and Lemmas 8, 9, 13--17).
+The minimax formalization uses finite draws and unrestricted state.
+The binary lower bounds allow arbitrary private tapes with the stated
+integrability assumptions. For the comparison and probe identities
+the input laws are supplied. For Theorems 4 and 5 the partial
+matching argument uses shared random shifts in place of two independent
+partitions. The archive proves components or conditional bounds for
 Theorems 1, 4--6, Corollaries 2, 3, Propositions 10, 18, 20, 25, 26
-and Lemma 24. Learner construction, full oracle and random-bit costs
-and integration remain open in Lean. The tangent proof and the
-\texttt{verify.py} checks are separate.
+and Lemma 24. It does not construct the efficient learners or prove
+their full oracle and random-bit costs. The tangent argument,
+the unnumbered rank and confidence theorem and Section~\ref{sec:rank-confidence},
+the polynomial-work noise extension, the limiting parameter argument
+and the finite checks are outside the formalization.
 
 \section*{Author contributions and use of AI}
 Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
@@ -3255,11 +3861,26 @@ Jean-Yves Audibert, S\'ebastien Bubeck, and G\'abor Lugosi.
 \href{https://doi.org/10.1287/moor.2013.0598}{Regret in online combinatorial optimization}.
 \emph{Mathematics of Operations Research} 39(1), 31--45, 2014.
 
+\bibitem{bcc}
+Francesco Bacchiocchi, Tommaso Cesari, and Roberto Colomboni.
+An efficient minimax-optimal algorithm for adversarial $m$-set bandits.
+\arxiv{2608.12231v3}, 2026.
+
+\bibitem{baliga}
+Kundan Baliga.
+\href{https://doi.org/10.5281/zenodo.25261494}{Sharp regret tails for
+adversarial bandits}. Zenodo, 2026.
+
 \bibitem{correia}
 Tom\'as Correia.
 \href{https://doi.org/10.5281/zenodo.25274803}{A deterministic
 $(4/9-\varepsilon)$-approximation for non-monotone submodular
 maximization under a matroid constraint}. Zenodo, 2026.
+
+\bibitem{dew}
+Pahan Dewasurendra.
+\href{https://doi.org/10.5281/zenodo.25695507}{When do adversarial
+$m$-set bandits pay for the number of actions?} Zenodo, 2026.
 
 \bibitem{edmonds}
 Jack Edmonds.
@@ -3294,6 +3915,11 @@ Amit Ganz Rozenman, Ariel Kulik, Roy Schwartz, and Mohit Singh.
 In \emph{Proceedings of the 58th Annual ACM Symposium on Theory of Computing},
 2152--2163, 2026.
 
+\bibitem{gl}
+S\'ebastien Gerchinovitz and Tor Lattimore.
+\href{https://proceedings.neurips.cc/paper_files/paper/2016/hash/2f37d10131f2a483a8dd005b3d14b0d9-Abstract.html}{Refined lower bounds for adversarial bandits}.
+In \emph{Advances in Neural Information Processing Systems} 29, 2016.
+
 \bibitem{jaggi}
 Martin Jaggi.
 \href{https://proceedings.mlr.press/v28/jaggi13.html}{Revisiting Frank--Wolfe: Projection-free sparse convex optimization}.
@@ -3323,6 +3949,12 @@ LIPIcs 248, 41:1--41:16, 2022. Full text, \arxiv{2205.15874}.
 Christopher John Quinn and Vaneet Aggarwal.
 Approximation regret for combinatorial bandits via feasible linearizations.
 \arxiv{2612.26992v1}, December 16, 2026.
+
+\bibitem{tjj}
+Artin Tajdini, Lalit Jain, and Kevin Jamieson.
+\href{https://doi.org/10.52202/079017-3051}{Nearly minimax optimal submodular maximization with bandit feedback}.
+In \emph{Advances in Neural Information Processing Systems} 37,
+96254--96281, 2024.
 
 \bibitem{vondrak}
 Jan Vondr\'ak.

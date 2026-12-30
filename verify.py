@@ -1445,6 +1445,31 @@ def independent_sets():
         assert F(".4185")*31/32-F(1,32)-F(30,32)*(F(1,3)+F(1,64))>F(1,40)
         assert F(31,1024)*32 >= F(15,16)**2
 
+        # A rational choice approaching the restricted optimum from below.
+        H,lam,z=I("1.273971274"),I(".030143763"),I(".8474215")
+        Z=1+2*lam*exp(H)
+        ehz=exp(H*z)
+        m=lam*(z+2*(ehz-1))
+        mp=lam*(1+2*H*ehz)
+        w=1/E+m
+        left,right=F(".67218605462"),F(".67218605464")
+        assert w*exp(left)<1<w*exp(right)
+        k0,k1=moments(I(left,right),1-z)
+        assert (m+w*k0+lam*(1-z))/Z>I(".418534456")
+        assert I("-1e-8") < -w*k1+z*k0*mp-lam < I("1e-8")
+        floor=F(".418534455")
+        assert F(".418534456")-F("1e-8")**2/F(".12")>floor
+        rho=q=F("1e-10")
+        assert F("1.273971274")%rho==0
+        assert F(".0302")*2*4*(2+F("1.275")/2)<2 and 800*F(".0302")<25
+        gamma=F(".418534451")
+        assert (floor-20*rho)/(1+25*rho)>gamma
+        assert (1-4*q)*(1-q)*gamma-q/4>F(".41853445")
+        K=100/(q*rho**5)
+        assert rho**(-8)==10**80 and 64*K*K/q==64*10**134
+        assert 10**5*K*K/q**2==10**149
+        print("Retuned adaptive coefficient exceeds 0.41853445")
+
 
     def earlier():
         s=[I(j)/10000 for j in (3800,3786,3761,3725,3674,3605,3515,3398,3250,3062,3000)]
@@ -2222,6 +2247,146 @@ def action_spaces():
     assert nchecks==2112
     print("PASS private-prefix checks",nchecks)
 
+
+def retirement():
+    """Check group hits and event counts on short trees with a two-play cutoff."""
+    from fractions import Fraction as F
+    from itertools import combinations, product
+
+    pi, b, c = F(1, 1024), F(1, 32), F(30, 32)
+    assert c*c/(b*(1-b)) < 34
+    assert F(1, 16) + F(68, 1024) + F(1, 10) < F(1, 4)
+    assert 116*pi < F(1, 8) and F(20*2, 3*1024) > F(1, 100)+F(1, 2**20)
+    assert F(".402")*(b+3*c/4-F(1, 8))-(b+c/8) > F(3, 100)
+    assert (F(3, 20)-F(1, 15))**2 > F(17*16, 15*4096)
+    assert (F(1, 10)-F(1, 15))**2 > F(17*16, 15*65536)
+    assert (b+3*c/5)/4 > b+c/10 and (b+3*c/4-F(1, 8))/4 > b+c/8
+    assert F(".402")*(b+3*c/5)-(b+3*c/20) > F(3, 100)
+    assert F(".4185")*F(100001, 100000) < F(".41851") < F(".41851765740167408")
+    for k in (1, 2):
+        d, cap = 2*k, 2
+        groups = [set(range(2*g, 2*g+2)) for g in range(k)]
+        choices = [set(x) for a in range(k+1) for x in combinations(range(d), a)]
+        for active_bits in product(range(2), repeat=d):
+            live = {i for i in range(d) if active_bits[i]}
+            for z in product(range(2), repeat=d):
+                marked = {i for i in range(d) if z[i]}
+                hits = live & marked
+                empty = sum(not (group & hits) for group in groups)
+                events = {i for group in groups for i in group & live
+                          if not ((hits-{i}) & group)}
+                assert len(events-marked) >= 2*empty-(d-len(live))
+                assert len(events & marked) <= k
+                for S in choices:
+                    old = sum(bool(group & S & hits) for group in groups)
+                    for i in range(d):
+                        toggled = (marked ^ {i}) & live
+                        new = sum(bool(group & S & toggled) for group in groups)
+                        assert abs(new-old) <= int(i in S & live)
+        # All first plays and both responses to their observed bit.
+        for first, zero, one in product(choices, repeat=3):
+            for bit in (0, 1):
+                plays = [first, one if bit else zero, first]
+                for z in product(range(2), repeat=d):
+                    counts = [0]*d
+                    selected = 0
+                    for S in plays:
+                        for i in S:
+                            selected += z[i]*int(counts[i]<cap)
+                            counts[i] += 1
+                    assert selected <= cap*sum(z)
+                    assert cap*sum(v>=cap for v in counts) <= k*len(plays)
+    print("PASS group hit tests and retirement counts")
+
+
+def rank_confidence():
+    """Enumerate the cut experiment and change of law on small instances."""
+    from fractions import Fraction as F
+    from itertools import product
+    from math import comb
+
+    b, c = F(1, 32), F(30, 32)
+    assert 1 / (b * (1-b)) < 34 and 4*34 < 256
+    assert F(128, 2**20) < F(1, 64)**2
+    assert F(1, 4) + F(1, 128) + F(2, 256) == F(17, 64)
+    assert F(".402")*(1-b)-b-c*F(17, 64) > F(3, 100)
+    assert F(3973, 128000) > F(3, 100) == F(1, 200)+F(1, 40)
+    assert F(".402")*(1-b-F(1, 8))-F(17, 64) > F(1, 16)
+    assert 32*34*4 == 4352 and 32*2 == 64
+
+    # One play on a uniform matroid. Average over intersection sizes.
+    for n in range(2, 13):
+        for k in range(1, n+1):
+            a = min(k, n//2)
+            p = F(a*(n-a), n*(n-1))
+            assert max(F(s*(n-s), n*(n-1)) for s in range(k+1)) == p
+            assert min(F(a, n), F(n-a, n)) >= p
+            for size in range(1, n):
+                total = sum(F(comb(size, h)*comb(n-size, a-h), comb(n, a))
+                            * F(h, size) * (1-F(a-h, n-size))
+                            for h in range(max(0, a+size-n), min(size, a)+1))
+                assert total == p
+
+    # Each atom stores its mass, the observed bit and the comparator bit.
+    def reweight(atoms, p0):
+        p = sum(w*y for w,y,_ in atoms)
+        assert sum(w*v for w,_,v in atoms) == 1-b
+        assert p == p0 == 0 or b <= p <= 1-b
+        ref = []
+        for w,y,v in atoms:
+            ratio = p0/p if y else (1-p0)/(1-p)
+            ref.append((w*ratio,y,v))
+        assert sum(w for w,_,_ in ref) == 1
+        assert sum(w*y for w,y,_ in ref) == p0
+        assert abs(sum(w*v for w,_,v in ref)-(1-b)) <= abs(p-p0)
+        return p
+
+    for m in range(1, 5):
+        signs = list(product(range(2), repeat=m))
+        for S in range(1 << (2*m)):
+            size = bin(S).count("1")
+            z = F(size, 2*m)
+            p0 = b*bool(S) + c*z*(1-z)
+            assert p0 <= F(17, 64)
+            prob, diffs = {}, {}
+            for theta in signs:
+                A = [(S >> (2*i+t)) & 1 for i,t in enumerate(theta)]
+                B = [(S >> (2*i+1-t)) & 1 for i,t in enumerate(theta)]
+                diffs[theta] = [a-bad for a,bad in zip(A,B)]
+                D = sum(diffs[theta])
+                atoms = [(b, int(bool(S)), 1), (b, 0, 0)]
+                atoms.extend((c/(m*m), a*(1-bad), 1) for a in A for bad in B)
+                p = reweight(atoms, p0)
+                assert p == p0 + c*(F(D, 2*m) + F(D*D, 4*m*m))
+                assert abs(p-p0) <= F(abs(D), m)
+                prob[theta] = p
+            assert sum((p-p0)**2 for p in prob.values()) <= F(len(signs), m)
+            for theta in signs:
+                for i in range(m):
+                    flip = theta[:i] + (1-theta[i],) + theta[i+1:]
+                    assert abs(prob[theta]-prob[flip]) <= F(2, m)
+                    assert diffs[theta][i] == -diffs[flip][i]
+                    assert all(diffs[theta][j] == diffs[flip][j]
+                               for j in range(m) if i != j)
+
+    # A sparse group experiment, including plays with repeated group membership.
+    from itertools import combinations
+    for k,m in ((1,16), (2,4), (3,3)):
+        for a in range(k+1):
+            for S in combinations(range(k*m+1), a):  # one unused extra
+                p0 = b*bool(S)+c*F(sum(i<k*m for i in S), k*m)
+                means = []
+                for marks in product(range(m), repeat=k):
+                    atoms = [(b, int(bool(S)), 1), (b, 0, 0)]
+                    atoms.extend((c/k, int(g*m+j in S), 1) for g,j in enumerate(marks))
+                    means.append(reweight(atoms, p0))
+                assert sum(means) == p0*len(means)
+                assert sum((p-p0)**2 for p in means) <= F(len(means), k*m)
+                if m>=16:
+                    assert p0 <= F(17, 64)
+    print("PASS oriented cuts and reference feedback laws")
+
+
 if __name__ == "__main__":
     from argparse import ArgumentParser
     parser = ArgumentParser(description=__doc__)
@@ -2233,6 +2398,8 @@ if __name__ == "__main__":
     independent_sets()
     print("Action spaces and lower bounds")
     action_spaces()
+    rank_confidence()
+    retirement()
     if options.decimal:
         print("Optional Decimal diagnostic")
         closed_cells()
