@@ -2,7 +2,7 @@
 \usepackage[margin=1.04in,footskip=30pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{lmodern,booktabs}
-\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\usepackage[hidelinks,bookmarksnumbered,hypertexnames=false]{hyperref}
 \hypersetup{pdftitle={Horizon-Independent Regret for One-Point Adversarial Submodular Bandits over General Matroids},
   pdfauthor={Qian Peng and Peiwei Wu}}
 \newtheorem{theorem}{Theorem}
@@ -751,16 +751,18 @@ We claim, with $U$ as in \eqref{a:6} averaged over these choices,
 Here outside inclusion in $U$ is at most $(1+d)x_j$ by a union bound. The proof keeps
 the internal signed marginals, which can be large near retention one.
 
-For the following estimates take expectations over $X$, keeping $t$ fixed. Put $F(t)=\E
-F_X(t)$, $\Phi(t)=\E F_{A_{i+1}}(t)$ and $M=M_0+4E_0$. Telescoping gives
-$\Phi(t)-F(t)\le 4 E_0/L$ and $\Phi(t)\le M$. Write brackets for mesh average. From
+Average over $X$ at fixed $t$. Put $F(t)=\E F_X(t)$,
+$\Phi(t)=\E F_{A_{i+1}}(t)$ and $M=M_0+4E_0$. Telescoping gives
+$\Phi(t)-F(t)\le 4 E_0/L$ and $\Phi(t)\le M$. For any nonnegative
+concave $Q$ on $[0,1]$, the endpoint secants give
+$-Q(t)/(1-t)\le Q'(t)\le Q(t)/t$ in the interior wherever differentiable.
+Thus $|F'|\le M/\rho$ on $[a,b]$. Write brackets for mesh average. From
 \eqref{a:4},
 \begin{equation}\label{a:8}
  \langle x,w\rangle\le [F'(t)]+10(d/\rho^2+1/(Ld))M.
 \end{equation}
 Indeed $1-r_*$ lies between $d-d^2/2$ and $d$. Bound $F(t)-F(tr_*)$ above by
-$t(1-r_*)F'(t-d)$. For a nonnegative concave function bounded by $M$ the derivative on
-$[a,b]$ has magnitude at most $M/\rho$ by the two endpoint secants to 0 and 1. The mesh
+$t(1-r_*)F'(t-d)$. The mesh
 average of $F'(t-d)-F'(t)$ telescopes and is at most $2dM/\rho^2$. In replacing
 $(1-r_*)/d$ by one we allow $dM/(2\rho)$ for
 either sign of the derivative. The endpoint error after division by
@@ -789,13 +791,8 @@ thinning and the set of proposals. By \eqref{a:5} and \eqref{a:5a},
  \frac{1+4d}{1-d/(1-d)}\Phi(t)\le (1+7d)\Phi(t).
 \]
 This gives $G(t)\le3M$, proving \eqref{a:10}. At the left endpoint the same inequality and telescoping give
-$G(a)-F(a)\le (7d+1/L)M/a\le12dM$. At the right endpoint $G(b)\ge(1-d)F(b)$ by the mass
-argument. For clarity the two endpoint secants give, throughout $[a,b]$,
-\[
- -\frac{F(t)}{1-t}\le F'(t)\le\frac{F(t)}{t},\qquad
- -\frac{G(t)}{1-t}\le G'(t)\le\frac{G(t)}{t}.
-\]
-Thus $|F'|\le M/\rho$ and $|G'|\le3M/\rho$, including both endpoints.
+$G(a)-F(a)\le (7d+1/L)M/a\le12dM$. At the right endpoint $G(b)\ge(1-d)F(b)$ by
+Lemma~\ref{lem:mass}. The same secants give $|G'|\le3M/\rho$ on $[a,b]$.
 The right mesh sum for $F'$ is bounded above by the integral average, and that for $G'$
 is bounded below by its integral average minus $6d M/\rho^2$, by the derivative bound
 and telescoping. Consequently
@@ -926,8 +923,9 @@ $r_*\le1-d/2$. Use
  a_i=\frac1{1+(1+7d)b_i},\qquad
  \omega_i=b_i\prod_{r=i}^m a_r.
 \end{equation}
-Let $\mu(s)=e^{s-1}-e^{-1}$ and choose $s(z)$ by $\mu(s(z))=c(z)$, so $s(z)=\log(1+e
-c(z))$. In particular $0\le s(z)<1/2$. Compute a rational $\hat s(z)\in[0,1/2]$ within
+Let $\mu(s)=e^{s-1}-e^{-1}$ and choose $s(z)$ by $\mu(s(z))=c(z)$, so
+$s(z)=\log(1+e c(z))$. Since $c(1)<0.19$, $1+e c(1)<1.52<e^{1/2}$.
+Compute a rational $\hat s(z)\in[0,1/2]$ within
 $\rho$ of it. For example enclose exponentials by Taylor sums and geometric tail bounds
 to width $\rho/100$, then use bisection for $\mu$ with derivative at least $1/3$. Stop
 also if the comparison intervals overlap, when the argument is already within
@@ -993,54 +991,81 @@ $V=(\sum_i\omega_i g_i+\lambda w_*)/Z$.
 Write $W=\sum_i\omega_i$. For each comparator member, the lost inactive weight is at
 most $c(z)+3\rho+40d$ by \eqref{a:17} and $\mu'\le1$. At active times coverage is at
 least $1-d$. Combining with \eqref{a:14}, each inside mass is at least
-$W+\lambda-8\rho$. For each outsider the total inclusion is at most
+$W+\lambda-8\rho$. For outsiders, write
+$I(z,s)=\int_0^1 e^{t-1-z(t-s)_+}\,dt$. Total inclusion is at most
 \[
- W-\int_0^1 e^{t-1-z(t-s(z))_+}\,dt+8\rho+\lambda(1+d)z
+ W-I(z,s(z))+8\rho+\lambda(1+d)z
 \]
-by \eqref{a:17}--\eqref{a:18} and the missing two end intervals of total length at most
-$2\rho$. Therefore the inside minus outside gap is at least $\min_{0\le z\le1}
-A(z)-20\rho$, where
+by \eqref{a:17}--\eqref{a:18} and the two missing end intervals of total
+length at most $2\rho$.
+The inside minus outside gap is at least $\min_{0\le z\le1} A(z)-20\rho$, where
 \begin{equation}\label{a:19}
- A(z)=c(z)+e^{-(1-s(z))}
-       \sum_{j\ge0}\frac{(1-s(z))^{j+1}(1-z)^j}{(j+1)!}
-       +\lambda(1-z).
+ A(z)=\mathcal J(z,c(z))+\lambda(1-z),\qquad
+ \mathcal J(z,m)=I(z,\mu^{-1}(m)).
 \end{equation}
-This is the omission integral plus $\lambda(1-z)$, obtained by splitting at the delay.
-To apply the mass lemma take $A=W+\lambda-8\rho$ there, and
-$B$ equal to the maximum of zero and the outsider upper bounds.
-The upper bound on inclusion, viewed as a function of $z$, is
-nonnegative since $W\ge\int_0^1 e^{t-1}\,dt-4\rho-40d$ by
-\eqref{a:17}. The same estimates therefore cover an empty outsider
-set. The inside lower bound is at most the total mass even for the
-empty comparator, since the total includes $W$ and the full union of
-weight $\lambda$. We can therefore apply Lemma~\ref{lem:mass} also
-at that endpoint. This proves \eqref{a:1} given the following certificate.
+In Lemma~\ref{lem:mass} use the inside level $W+\lambda-8\rho$
+and the supremum of the outsider bound over $[0,1]$. The former
+is positive and below the total mass, which includes $W$ and the union
+of weight $\lambda$, even for $O=\varnothing$. The latter is nonnegative even
+with no outsiders, since $W\ge 1-e^{-1}-4\rho-40d$ by \eqref{a:17}.
+It remains to bound the gap after normalization.
 
-\subsection{A uniform numerical bound}\label{sec:factor}
+\subsection{A single tangent for the comparison factor}\label{sec:factor}
 
-For $z=i/2000$ with $0\le i\le2000$, the exact rational tests in \texttt{verify.py} give
-\begin{equation}\label{a:20}
- A(z)\ \ge\ 0.418533\, Z_0 .
-\end{equation}
-For exponentials with argument in $[0,2]$ sum the positive series through degree 24 and
-bound the tail by twice its first term. For $s=\log(1+y)$ use $2\sum_{l=0}^{16}
-r^{2l+1}/(2l+1)$ with $r=y/(2+y)$ and upper remainder $2r^{35}/(35(1-r^2))$, by
-integrating the geometric series. The factor $e^{-(1-s)}$ is exactly $1/e+c$. Use lower
-endpoints in the nonnegative terms, upper $s$ in $1-s$, and retain $j=0,\ldots,16$.
-
-For interpolation, $c'<0.34$, $c''<0.40$ from $e^H<3.6$. Hence $0\le s'\le1$, $|s''|\le
-2.1$ from the logarithm formula and $e<2.72$. For $I(z,s)=\int_0^1 e^{t-1-z(t-s)_+}dt$,
-at fixed $s$, $|I_{zz}|\le1$, $|I_s|\le1$, $|I_{zs}|\le2$, $|I_{ss}|\le2$ by
-differentiating the split integral, including its moving boundary. Thus
-$|A''|\le10$. The linear interpolation error is at most $10/(8\cdot2000^2)$ by
-the two quadratic envelopes with second derivatives $\pm10$. It follows that
+For $0\le m\le\mu(1)$ put $v=1-z$, $a=1-\mu^{-1}(m)$,
+$w=e^{-a}=e^{-1}+m$ and $K_j=\int_0^a t^j e^{vt}\,dt$.
+Split the integral at the delay. Since $da/dm=-1/w$ and $vK_0=e^{va}-1$,
 \[
- \min A-20\rho \ge 0.41852\,(Z_0+24\rho).
+ \mathcal J=m+wK_0,\qquad \mathcal J_m=zK_0,\qquad
+ \mathcal J_{mm}=-ze^{va}/w .
 \]
-Selecting the terminal measured action, the terminal
-deletion action or either fair thinning in proportion to the corresponding
-coefficients of $Z$ gives the asserted feasible law. Sampling the
-field terms is detailed next. This proves Proposition~\ref{prop:dense}.
+Thus $\mathcal J$ is concave in $m$. Along $m=c(z)$ the mixed derivative
+more than offsets this curvature. We prove $0.06<A''<2$ on $[0,1]$
+throughout the range $1.26\le H\le1.275$, $0.03\le\lambda\le0.0302$
+needed in Appendix~\ref{sec:saddle}.
+Since $e<2.72$ and $e^{1.275}<3.6$, we have $m<0.19$, $a>1/2$,
+$0.105<m'<0.31$, $0.09<m''<0.36$ and
+\[
+ s'=\frac{Hm+\lambda(1+2H-Hz)}{w}
+ \le\frac{1.275m+0.108}{e^{-1}+m}<\frac23 .
+\]
+Now $ze^{va}\le ze^{1-z}\le1$, while integration of
+$(1-zt)e^{vt}\ge1-zt$ gives $2\mathcal J_{zm}=2(K_0-zK_1)\ge
+2a-za^2\ge1-z/4$. Also $\mathcal J_{zz}=wK_2\ge e^{-a}a^3/3
+\ge1/(24\sqrt e)>1/40$ since $e^{-a}a^3$ increases on $[1/2,1]$.
+Using $m'/w=s'$ and $K_0\ge a$ gives
+\[
+ \begin{aligned}
+ A''&=wK_2+\big[2(K_0-zK_1)-ze^{va}s'\big]m'+zK_0m''\\
+    &>1/40+(1-z/4-2/3)\,0.105+0.045z\ge0.06 .
+ \end{aligned}
+\]
+The upper bound follows from $wK_2\le1/3$, $K_0\le e-1$ and $zK_0\le1$.
+
+Return to $H=51/40$, $\lambda=3/100$. Since
+$A'=-wK_1+zK_0m'-\lambda$, at $z_0=0.8485$ we obtain
+\[
+ 0.418534077782<A(z_0)/Z_0<0.418534077783,\qquad
+ 0<A'(z_0)<0.000015 .
+\]
+To check both inequalities, for $0\le x\le2$ enclose $e^x$ between
+$\sum_{j=0}^{16}x^j/j!$ and this sum plus $2x^{17}/17!$ (successive
+tail ratios are at most $1/9$). With $a_-=0.6726777881271$,
+$a_+=a_-+10^{-13}$, substitution gives $we^{a_-}<1<we^{a_+}$.
+Use $a\in[a_-,a_+]$, $K_0=(e^{va}-1)/v$ and $K_1=(ae^{va}-K_0)/v$
+in the displayed formulas, taking interval endpoints outwards.
+At $v=0$ the integrals give $K_j=a^{j+1}/(j+1)$.
+
+Integrating $A''>0.06$ gives
+$A(z_0+y)\ge A(z_0)+A'(z_0)y+0.03y^2$ throughout the domain.
+Completing the square and using $Z_0\ge1$ gives
+\begin{equation}\label{a:20}
+ \min A\ge A(z_0)-\frac{(0.000015)^2}{0.12}>0.418534075\,Z_0 .
+\end{equation}
+Thus $(\min A-20\rho)/(Z_0+24\rho)>0.41853377>\gamma$. Choose the terminal
+measured action, the terminal deletion action or either fair thinning
+in proportion to its coefficient in $Z$. This proves \eqref{a:1}
+and completes Proposition~\ref{prop:dense}, with field sampling detailed next.
 
 \section{One play per round and simultaneous regret}\label{sec:learn}
 We now prove Theorem~\ref{thm:dense}. From here on $t$ in a round subscript
@@ -2910,24 +2935,18 @@ and selection of the best observed action amplify success.
 
 \section{Limits of the scalar comparison}\label{sec:saddle}
 \subsection{Uniform and nested delays}
-The following computations concern certificates obtained by counting
-mass. We include the nested schedule to identify the loss incurred
-when the intersection is charged separately on each interval.
-
-Use the continuous weighting $e^{t-1}dt$ on $[0,1]$. A single delay $s$ with the
-uniform deletion calculation of \cite[Appendix~G]{qa} costs at least $3/2$ per unit of
-delayed mass since
+How much does it cost to charge intersections separately on each
+interval? With weight $e^{t-1}dt$ on $[0,1]$, the uniform deletion
+calculation of \cite[Appendix~G]{qa} pays at least $3/2$ per unit
+of delayed mass, since for $c>0$ the price is
+$2(1+c+1/(4c))/(2+c)=3/2+(c-1)^2/(2c(2+c))$.
+At $z=1$ the union never omits the column, so a single delay $s$ gives at most
 \[
- \frac{2(1+c+1/(4c))}{2+c}=\frac32+\frac{(c-1)^2}{2c(2+c)} .
-\]
-At outside inclusion $z=1$ its union term never omits this column. Thus its certificate is at most
-\[
- \frac{(2-s)e^s-1}{e+(3/2)(e^s-1)}<0.40131 .
+ \frac{I(1,s)}{1+3\mu(s)/2}=\frac{(2-s)e^s-1}{e+(3/2)(e^s-1)}<0.40131 .
 \]
 Indeed for $a=0.40131$ the maximum of $e^s(2-s-3a/2)$ is $e^{1-3a/2}<1+a(e-3/2)$.
 
-For the nested schedule put $d_r=r/30$ for $0\le r\le10$ and use
-the following parameters.
+For the nested schedule take $d_r=r/30$ and the parameters below.
 \begin{center}
 \small
 \begin{tabular}{@{}l*{11}{r}@{}}
@@ -2943,30 +2962,29 @@ Its initial full delay is $s_{10}$, followed by restrictions $1-z\le d_r$ on $(s
 \[
  Z_1=1+\tfrac32\mu(s_{10})+
  \sum_{r=1}^{10}\frac{2(1+c_r+d_r(1-d_r)/c_r)}{2+c_r}
-                 (e^{s_{r-1}-1}-e^{s_r-1}),
- \qquad \mu(s)=e^{s-1}-e^{-1}.
+                 (\mu(s_{r-1})-\mu(s_r)).
 \]
-For $v=1-z$, the omission numerator on a piece with delay $s$ is
+For $v=1-z$, suppression has probability $z$ and the extra union
+of weight $\ell=\mu(s_{10})/3$ omits with probability $v$. Thus
+the omission numerator on a piece with delay $s$ is
 \[
- vP_1(v)+(1-v)(\mu(s)+P_{1-s}(v))+\ell v,\quad
- P_a(v)=\int_0^a e^{-a+tv}dt,\quad \ell=\mu(s_{10})/3 .
+ vI(z,0)+(1-v)I(z,s)+\ell v,\qquad
+ I(z,s)=\mu(s)+e^{s-1}\sum_{j\ge0}\frac{(1-s)^{j+1}v^j}{(j+1)!}.
 \]
-Indeed suppression occurs with probability $z$, and the extra union weight $\ell$ omits
-with probability $v$. Integrate the conditional omission $e^{-z(t-s)_+}$ with the
-stated weighting. For each piece this numerator increases with $v$. The linear
-coefficient is $2/e+\ell-(3-s^2)e^{s-1}/2>0$, and higher coefficients are nonnegative
-since $a^{j+1}e^{-a}$ increases for $0\le a\le1$, $j\ge0$. The eleven left-endpoint
-values (using right limits) at $v=d_r$ for $s=s_r$ give a minimum at $v=0$. Thus the
-exact continuous guarantee of that calculation is
+The linear coefficient $2/e+\ell-(3-s^2)e^{s-1}/2$ is positive on
+each piece. Higher coefficients are nonnegative since $a^{j+1}e^{-a}$
+increases on $[0,1]$ for $j\ge0$. Thus only the eleven right limits
+at $v=d_r$ with $s=s_r$ need comparison. The minimum occurs at $v=0$,
+giving the exact continuous guarantee
 \[
  ((2-s_0)e^{s_0-1}-e^{-1})/Z_1
                   \in(0.40212234,0.40212236).
 \]
-The script checks the linear coefficient signs and the eleven endpoint
-comparisons. The binding coordinate is $z=1$. The scalar endpoint alone gives
-no worst-case oracle instance. The proof of the new factor combines masses before
-evaluating submodularity, assigns delay deterministically, and retains the entire
-deletion integral.
+The exponential bounds in Section~\ref{sec:factor} suffice for the
+signs and comparisons, reproduced in \texttt{verify.py}. The binding
+coordinate $z=1$ alone supplies no worst-case oracle instance.
+Section~\ref{sec:measure} combines masses before applying submodularity
+and spends the entire deletion integral on deterministic delays.
 
 \subsection{Positive mixtures of two kinds of comparison}
 
@@ -2981,10 +2999,9 @@ integrals. Each component has one of the following forms.
 \item An exchange followed by deletion for time $H\ge0$ costs $2e^H$. Its inside mass is $1+C_H(z)$ with $C_H(z)=z+2(e^{Hz}-1)$, and outside mass is $z$. One may restrict this component to any subset of coordinates, setting both masses to zero elsewhere. One may also drop its union term, removing 1 inside and $z$ outside throughout the restriction.
 
 \end{itemize}
-The class concerns the information retained in these formulas. Additional structural
-inequalities or a different exchange field could change the optimum. It includes
-mixtures of measured paths and deletion lengths. It does not assert realizability of
-every measurable control as a finite algorithm.
+These mixtures allow different paths and deletion lengths. We make
+no claim that every measurable control has a finite implementation.
+Additional structural inequalities could change the optimum.
 
 \begin{proposition}[Restricted optimum]
 For precisely the mixtures just defined, the supremum of the normalized
@@ -2994,21 +3011,19 @@ fields and oracle algorithms fall outside the assertion.
 \end{proposition}
 \begin{proof}
 
-\emph{Dual bound.} Write $W=1-e^{-1}$, $v=1-z$, $m=\mu(s)$,
-\[
- I(z,s)=\int_0^1 e^{t-1-z(t-s)_+}\,dt,\qquad
- b(z,s)=z\int_0^{1-s}e^{v t}\,dt.
-\]
+\emph{Dual bound.} Use $I,\mathcal J,K_j$ from Section~\ref{sec:factor}
+with $m=\mu(s)$, $a=1-s$, $v=1-z$. Write $W=1-e^{-1}$ and
+$b=b(z,s)=\mathcal J_m(z,m)=zK_0$.
 For fixed missing inside mass $m=\int e^{t-1}(1-a_z(t))\,dt$, the omission is maximized
 by a delay through $s$. For every $t$ the cumulative inactive time is at most
 $\min(t,s)$, since an interval starting at zero minimizes the increasing weight's
 integral for a given length (integrate the occupancy difference against the weight
 minus its value at the length). Thus every path has outside mass at least $W-I(z,s)$.
-As a function of $m$, $I$ is concave with derivative $b(z,s)$ by differentiation.
 
-Bound the gap by the weighted inside mass $b$ at $z$ and $1-b$ at zero, minus outside
-mass at $z$, for one chosen $z,s$ with $0<b=b(z,s)<1$. For a measured path this is at
-most the tangent intercept
+Fix $z,s$ with $0<b<1$. Bound the gap by the inside masses at $z$ and zero
+weighted by $b$ and $1-b$, minus outside mass at $z$. For a path missing
+mass $\tilde m$ at $z$ this is at most $\mathcal J(z,\tilde m)-b\tilde m$. By concavity
+in the second argument it is bounded by the tangent intercept
 \[
  P(z,s)=I(z,s)-b\mu(s).
 \]
@@ -3017,65 +3032,50 @@ For an auxiliary component it is at most
  R(z,s,H)=\frac{1-z+bC_H(z)}{2e^H}
        =b e^{-vH}-\frac{b(2-z)-v}{2}e^{-H}
 \end{equation}
-per unit cost. Indeed using the union on both coordinates gives contribution $1-z$,
-using it only at zero gives $1-b$, and dropping it gives zero. When the component
-excludes $z$, it also loses $bC_H(z)\ge bz$, so $1-b\le1-z+bC_H(z)$ for the parameters
-below ($b>0.59$, $z<0.85$). Keeping it only at $z$ gives $b-z\le1-z$. These bounds use
-the stated rule that a dropped union term is dropped on the entire restriction.
+per unit cost. With $z$ included, the union contributes $1-z$ on both
+coordinates, $b-z$ on $z$ alone, or zero if dropped throughout the
+restriction. Excluding $z$ leaves at most $1-b\le1-z+bC_H(z)$
+since $C_H(z)\ge z$ and below $b>0.59$, $z<0.85$.
 
-Near the certified point below the maximum in \eqref{a:29} is attained at
+Since $e^H R_H=(b(2-z)-v)/2-bv e^{zH}$, the maximum in
+\eqref{a:29} for the parameters below is attained at
 \[
  H_*=\frac1z\log\frac{b(2-z)-v}{2bv}>0,\qquad R_* = bz e^{-vH_*}.
 \]
-This follows from the sign of the derivative after multiplication by $e^H$.
 
-\noindent\emph{A matching choice of parameters.} Choose $z,s$ satisfying
+\noindent\emph{A matching choice of parameters.} Set
+$\lambda_*=\mu(s)/C_{H_*}(z)$. We seek a common zero of
 \begin{equation}\label{a:30}
- P(z,s)=R_*(z,s),\quad
- 0=-e^{s-1}\int_0^{1-s} t e^{v t}dt+
-           \lambda_*[b(1+2H_* e^{H_*z})-1],
- \qquad \lambda_*=\frac{\mu(s)}{C_{H_*}(z)}.
+ G=P-R_*,\qquad D=-e^{-a}K_1+\lambda_*[b(1+2H_* e^{H_*z})-1].
 \end{equation}
-A root exists in the box
+On the rectangle
 \[
- 0.84742150116\le z\le0.84742150119,\qquad
- 0.3278139472\le s\le0.3278139487 .
+ [z_-,z_+]\times[s_-,s_+]
+ =[0.84742150116,0.84742150119]\times[0.3278139472,0.3278139487]
 \]
-Here are the details of the interval proof. Throughout the box $0.59<b<0.61$,
-$1.26<H_*<1.275$ and $0.0300<\lambda_*<0.0302$. At the two $s$ faces $P-R_*$ has
-respectively negative and positive sign uniformly. For each fixed $z$ the difference
-increases strictly with $s$, since $P_s=-b_s\mu(s)>0$ and the maximum of \eqref{a:29}
-decreases as $b$ decreases. Thus the unique zero in $s$ is continuous in $z$ by
-compactness and uniqueness. At the two $z$ faces the second expression in \eqref{a:30}
-at that zero is respectively negative and positive. The intermediate value theorem
-gives the root. The interval tests in \texttt{verify.py} use outward rounding to
-$10^{-30}$, the exponential and logarithm series from Section~\ref{sec:factor} with 60
-terms for the logarithm of the ratio in $H_*$, and 22 bisections on each $z$ face. The
-integral in \eqref{a:30} equals $(e^{v a}(va-1)+1)/v^2$ for $a=1-s$. The entire box
-gives
-\[
- 0.41853445<P(z,s)<0.41853447 .
-\]
+we have $0.59<b<0.61$, $1.26<H_*<1.275$, $0.0300<\lambda_*<0.0302$,
+$0.41853445<P<0.41853447$ and $G(z,s_-)<0<G(z,s_+)$.
+For fixed $z$, $b_s<0$, so $P_s=-b_s\mu(s)>0$ and $R_*$ decreases
+in $s$ by \eqref{a:29}. Thus $G=0$ defines a unique $s$ for each $z$,
+continuous by compactness. Take $L=0.327813947910$ at $z_-$
+and $L=0.327813947954$ at $z_+$. Put $U=L+10^{-12}$.
+On both faces $G(z,L)<-10^{-13}$ and $G(z,U)>10^{-13}$.
+Throughout $[L,U]$ we have respectively $D<-10^{-11}$ and $D>10^{-11}$.
+Hence $D$ vanishes somewhere on $G=0$ by continuity. To reproduce
+the intervals use Section~\ref{sec:factor}, $e^{-x}=1/e^x$, $P=m(1-b)+e^{-a}K_0$
+and outward rounding to multiples of $10^{-30}$. For the logarithm
+of $y>1$ in $H_*$ put $r=(y-1)/(y+1)$ and sum
+$2\sum_{j=0}^{59}r^{2j+1}/(2j+1)$. Integrating the geometric tail
+bounds the remainder by $2r^{121}/(121(1-r^2))$.
 
-For attainment, take one measured path and mass $\lambda_*$ of the component $H_*$. At
-\emph{every} inclusion $x$ use delay $\sigma(x)$ determined by
-$m(x)=\mu(\sigma(x))=\lambda_* C_{H_*}(x)$. Then all inside masses are equal. The
-unnormalized gap at outside coordinate $x$ is
-$A_*(x)=I(x,\sigma(x))+\lambda_*(1-x)$.
-The second equation in \eqref{a:30} makes its derivative zero at $z$. We check global
-convexity. Write $\mathcal J(x,m)=I(x,\mu^{-1}(m))$ and $a=1-\sigma(x)$. Throughout
-$a\ge1/2$, $m'\le0.32$ and $m''>0$. Differentiation gives
-\[
- \mathcal J_{xx}\ge0,\qquad 2\mathcal J_{xm}=2\int_0^a(1-xt)e^{(1-x)t}dt\ge 2a-xa^2\ge0.75,
- \qquad \mathcal J_{mm}=-x e^{(2-x)a}\ge-e.
-\]
-The last bound uses that $x e^{2-x}$ increases up to 1. For $x\le0.7$ use $m'\le0.23$
-in $A_*''\ge(0.75-e m')m'+\mathcal J_m m''$. For $x\ge0.7$, $\mathcal J_m\ge0.35$,
-$m''>0.19$, which also gives positivity. All parameter bounds used here are checked in
-the script. Thus $z$ is a global minimum. The tangent and auxiliary bounds are
-equalities there by \eqref{a:30}, proving \emph{exact optimality in this class}, even
-for mixtures.
-
+Fix $H_*,\lambda_*$ at this root. Take one path with $\mu(\sigma(x))=\lambda_* C_{H_*}(x)$
+at every $x$, and mass $\lambda_*$ of the unrestricted component $H_*$.
+All inside masses equal $W+\lambda_*$. The gap at outsider $x$ is
+\eqref{a:19} with these parameters. Its derivative at $z$ is $D=0$,
+so Section~\ref{sec:factor} makes $z$ its global minimum.
+There $\sigma(z)=s$ and $\sigma(0)=0$, so both component bounds
+are tight. Since $G=0$, their common value $P$ is attained after
+normalization and bounds every positive mixture by linearity.
 \end{proof}
 
 \section{The two-head family and an invariant-density bound}\label{sec:heads}
@@ -3175,85 +3175,68 @@ merged. Finally only one base remains, proving the assertion.
 
 \section{Scope of the finite checks}\label{sec:checks}
 
-The companion program \texttt{verify.py} uses integer and rational
-arithmetic and a separate decimal enclosure. It enumerates bases and
-small reward tables to test specific identities. The learner has no
-access to these tables.
+The default run of \texttt{verify.py} uses rational arithmetic.
+It checks numerical bounds and small examples. The learner never
+sees the enumerated tables. These tests cover neither full online
+trajectories with $10^{64}$ batches nor the general stochastic,
+oracle-complexity and lower-bound proofs.
 
 \paragraph{Monotone rewards.}
-For the scheduled method it checks all 36 labelled loopless matroids
-on one to four elements, including witnesses for \eqref{eq:density}.
-It checks \eqref{eq:drift}, \eqref{eq:quad} and the probe means by
-integrating marginal gains. On changing base laws it uses five steps,
-subtracts the measured endpoint and reserves the long-walk error
-allowance in the comparison. Conditional update moments are tested
-on stationary laws. Six rank-one examples check nonzero logarithmic
-updates with rational enclosures for logarithms. The lower-bound tests
-include small adaptive transcript trees and a symmetric policy on
-128 two-label classes.
+The scheduled tests cover all 36 labelled loopless matroids on one
+to four elements, including witnesses for \eqref{eq:density}.
+Integrating marginal gains checks \eqref{eq:drift}, \eqref{eq:quad}
+and the probe means. For changing base laws the five-step tests
+subtract the measured endpoint and reserve the long-walk error.
+Stationary laws test conditional update moments. Six rank-one examples
+use rational log bounds for nonzero updates. Lower-bound tests include
+adaptive transcript trees and a symmetric policy on 128 two-label classes.
 
-An independent polynomial expansion checks the Euclidean comparison,
-the signed observation law and its first two residual moments, for both
-exact and Bernoulli observations. The tests include two changing base
-laws at the prescribed Euclidean walk length and a graphic matroid.
-The projection tests use the stated parameters on a two-element
-rank-one instance and scaled parameters on additional instances.
-The finite calculations test individual steps and examples. They do
-not simulate arbitrary online trajectories or constitute a formal
-verification of the theorems.
+A separate polynomial expansion checks the Euclidean comparison,
+the signed observation law and its first two residual moments for
+exact and Bernoulli observations. Examples include a graphic matroid
+and two changing base laws at the prescribed walk length. Projection
+tests use the stated parameters on a two-element rank-one instance
+and scaled parameters elsewhere.
 
 \paragraph{General rewards.}
-The primary calculation uses outward fixed-point arithmetic with
-scale $10^{30}$ and rational series bounds for \eqref{a:20}.
-Of 2,001 nodes, the smallest computed lower endpoint, rounded down
-to twelve decimals, is $0.418534077782$ at index $1697$.
-The interpolation argument in Section~\ref{sec:factor} covers the
-spaces between nodes. A second calculation partitions $[0,1]$ into
-32,768 closed cells. On $[l,r]$ use hazard $r$ and a lower bound $m$
-on $c(l)$. Both changes decrease the omission integral. For
-$s_m=\log(1+em)$ the integral equals
-\[
- \begin{cases}
- (e^{-r(1-s_m)}-e^{-1}-rm)/(1-r),&r<1,\\
- m+(e^{-1}+m)(1-s_m),&r=1 .
- \end{cases}
-\]
-This check uses directed decimal arithmetic at 33 significant digits,
-moving the rounded exponential and logarithm one representable step
-outward. The resulting lower bound after finite-walk losses exceeds
-$0.418529970709$. The learning calculation uses only $\gamma=0.41852$.
-The separate interval test of Appendix~\ref{sec:saddle} concerns
-optimized parameters, distinct from the fixed rational ones here.
+The program checks the tangent in Section~\ref{sec:factor} and the
+separate optimum in Appendix~\ref{sec:saddle} by rounding outwards
+at scale $10^{30}$. The quadratic bound also implies $A(z)>A(z_0)$
+for $|z-z_0|\ge0.0005$, since $A'(z_0)<0.03\cdot0.0005$.
+As an optional diagnostic, \texttt{--decimal} uses 32,768 closed cells
+$[l,r]$. Increasing the hazard to $r$ and lowering the delay mass to
+$m\in[0,c(l)]$ can only decrease $\mathcal J$. The split formula
+$m+(e^{-1}+m)K_0$ includes $r=1$, when $K_0=a$.
+Directed arithmetic at 33 digits, with exponentials and logarithms
+moved one step outwards, gives a finite factor above $0.418529970709$
+independently of \eqref{a:20}. No proof uses this diagnostic.
 
-The finite experiments enumerate 635 ternary submodular tables on
-three elements and selected four-element examples. They test
-377 exchange bijections, 30 measured and 20 full signed score
-identities, the repeated-column bounds and 176,325 deletion inequalities.
-For the comparator test the guaranteed set is the active part of the
-comparator. The 8,255 collected comparisons and their coverage tests
-use a short single-exchange grid with its own weights.
+The 635 ternary submodular tables on three elements and selected
+four-element examples test 377 exchange bijections, 30 measured
+and 20 full signed score identities, repeated columns and 176,325
+deletion inequalities. Comparator tests use the active part of the
+comparator. The 8,255 collected comparisons and coverage tests use
+a short single-exchange grid with its own weights.
 
 \paragraph{Action spaces.}
-The program checks the cutoff joins, Hessian budgets, small matching
-vertices, scalar weight estimates and the two-head polynomial identity.
-It also enumerates a noisy scalar example, a tilted probe law and
-separate rounding of the two queried values on finite grids.
-On 44 binary three-element tables it tests derivative signs, exchange
-inequalities and finite prefix examples. It checks the contraction
-product through rank 100. These finite tests neither run the prescribed
-$10^{64}$ batches nor prove the general stochastic, oracle-complexity
-or lower-bound arguments. Those arguments are analytic.
+Checks cover cutoff joins, Hessian budgets, small matching vertices,
+scalar weights, the two-head polynomial identity, a noisy scalar example,
+a tilted probe law and separate rounding of two queried values.
+Tests on 44 binary three-element tables cover derivative signs,
+exchange inequalities and private prefixes. The contraction product
+is checked through rank 100.
 
 \subsection*{Formalization}
-{\small
-The Lean 4 archive \texttt{Bandits-lean4-stage1-v121.tar.gz} proves 10 of 22 results for their stated inputs
-(Theorems 7, 22, 23 and Lemmas 8, 9, 13--17). For Theorems 1, 4--6, Corollaries 2, 3, Propositions 10, 18, 20,
-25, 26 and Lemma 24 it proves only components or conditional bounds. Learner construction, full oracle
-and random-bit costs and integration remain open in Lean. The \texttt{verify.py} checks are separate.\par}
+The separate Lean 4 archive \texttt{Bandits-lean4-stage1-v121.tar.gz}
+proves 10 of 22 results for their stated inputs (Theorems 7, 22, 23 and
+Lemmas 8, 9, 13--17). It proves components or conditional bounds for
+Theorems 1, 4--6, Corollaries 2, 3, Propositions 10, 18, 20, 25, 26
+and Lemma 24. Learner construction, full oracle and random-bit costs
+and integration remain open in Lean. The tangent proof and the
+\texttt{verify.py} checks are separate.
 
-\clearpage
 \section*{Author contributions and use of AI}
-Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{99}
 

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Finite checks for one-point adversarial submodular bandits.
 
-Use Python 3.8+ with assertions. Each suite is self-contained and reads
-no files. The comparison certificate uses outward fixed-point bounds
-and rational arithmetic. A second enclosure uses Decimal exponentials and logarithms.
-Small enumerations exercise finite laws, not the full online algorithms.
+Use Python 3.8+ with assertions. Each suite reads no files. The factor
+uses one tangent and rational bounds. Pass --decimal to add the independent
+closed-cell check. The examples exercise finite laws only.
 """
 
 if not __debug__:
@@ -1252,7 +1251,7 @@ def monotone():
 
 
 def independent_sets():
-    """Factor, restricted saddle, coupled batches and short single-exchange grids."""
+    """One tangent, restricted optimum, batches and short single-exchange grids."""
     from fractions import Fraction as F
     from itertools import product, combinations, permutations
     from collections import defaultdict, Counter
@@ -1329,60 +1328,83 @@ def independent_sets():
             return 1/exp(-x)
         assert 0<=x.l<=x.u<=2*S
         a=b=I(1)
-        for i in range(1,25):
+        for i in range(1,17):
             b=b*x/i
             a=a+b
-        return a+I(0,(2*b*x/25).u,True)
+        return a+I(0,(2*b*x/17).u,True)
 
-
-    def log1p(x,n=17):
-        x=I(x)
-        r=x/(2+x)
-        assert r.l>=0 and r<I(".8")
+    def log_ratio(y):
+        # Only the auxiliary maximum in Appendix B requires a logarithm.
+        r=(y-1)/(y+1)
+        assert 0<r<1
         q=r*r
         a=I(0)
-        for j in range(n-1,-1,-1):
+        for j in range(59,-1,-1):
             a=a*q+I(1)/(2*j+1)
-        return 2*r*a+I(0,(2*r**(2*n+1)/((2*n+1)*(1-q))).u,True)
+        return 2*r*a+I(0,(2*r**121/(121*(1-q))).u,True)
 
+    def moments(a,v):
+        # Integrals of exp(vt) and t exp(vt) from 0 to a.
+        if v.l==v.u==0:
+            return a,a*a/2
+        ev=exp(v*a)
+        k0=(ev-1)/v
+        return k0,(a*ev-k0)/v
 
-    def series(a,v,upper=True):
-        # Integral of exp(v t) from 0 to a.
-        x=a*v
-        assert 0<=x.l<=x.u<=S
-        t=u=I(1)
-        for j in range(1,17):
-            t=t*x/(j+1)
-            u=u+t
-        if upper:
-            u=u+I(0,(2*t*x/18).u,True)
-        return a*u
-
-
-    H=I("1.275")
-    lam=I(".03")
     E=exp(1)
-    Z=1+2*lam*exp(H)
 
-
-    def profile(z):
-        c=lam*(z+2*(exp(H*z)-1))
-        s=log1p(E*c)
-        assert s<I(".5")
-        return (c+(1/E+c)*series(1-s,1-z,False)+lam*(1-z))/Z
-
+    def curvature():
+        # Section 4, uniformly in the closed rectangle used again in Appendix B.
+        h=I("1.26","1.275")
+        price=I(".03",".0302")
+        assert I("2.71")<E<I("2.72") and exp(h)<I("3.6")
+        z=I(0,1)
+        ehz=exp(h*z)
+        m=price*(z+2*(ehz-1))
+        assert m.l>=0 and m<I(".19") and 1+E*m<I("1.52")<exp(I(".5"))
+        assert I(".105")<price*(1+2*h*ehz)<I(".31")
+        assert I(".09")<2*price*h*h*ehz<I(".36")
+        assert price*(1+2*h)<I(".108")
+        # Bound s' after collecting the m terms.
+        assert (I("1.275")-I(2)/3)*m+I(".108")<2/(3*E)
+        assert 24**2*E<40**2
+        # Both inequalities are affine in z.
+        for x in (F(0),F(1)):
+            bracket=1-x/4-F(2,3)
+            assert bracket>0
+            assert F(1,40)+bracket*F(".105")+F(".045")*x>=F(".06")
+        assert I(1)/3+2*(E-1)*I(".31")+I(".36")<2
+        # Bounds at the split used by the archived curvature estimate.
+        assert price*(1+2*h*exp(h*I(".7")))<I(".23")
+        assert 2*price*h*h*exp(h*I(".7"))>I(".19")
+        assert E*I(".36")<1
 
     def main_certificate():
-        lo=min((profile(I(i)/2000).l,i) for i in range(2001))
-        print("2001-node factor lower bound scaled by 10^12, node:",lo[0]//(S//10**12),lo[1])
-        assert F(lo[0],S)>F(".418533")
-        assert E<I("2.72") and E>I("2.71") and exp(H)<I("3.6")
-        assert lam*(1+2*H*exp(H))<I(".34") and lam*2*H*H*exp(H)<I(".40")
-        assert E*I(".34")<1 and E*I(".4")+1<I("2.1")
-        assert I(".4")+1+4+2+I("2.1")<10
+        curvature()
+        H,lam,z=I("1.275"),I(".03"),I(".8485")
+        Z=1+2*lam*exp(H)
+        ehz=exp(H*z)
+        m=lam*(z+2*(ehz-1))
+        mp=lam*(1+2*H*ehz)
+        w=1/E+m
+        left=F(".6726777881271")
+        right=left+F(1,10**13)
+        assert w*exp(left)<1<w*exp(right)
+        k0,k1=moments(I(left,right),1-z)
+        ratio=(m+w*k0+lam*(1-z))/Z
+        slope=-w*k1+z*k0*mp-lam
+        assert I(".418534077782")<ratio<I(".418534077783")
+        assert 0<slope<I(".000015")
+        assert Z>1
+        # Minimize the supporting quadratic using Z > 1.
+        floor=F(".418534075")
+        assert F(".418534077782")-F(".000015")**2/F(".12")>floor
+        assert F(".000015")==F(".03")*F(".0005")
         rho=F(1,10**8)
         d=rho**4
-        assert (F(".418533")-F(".41852"))>F(10,8*2000**2)+20*rho+F(".41852")*24*rho
+        assert (floor-20*rho)/(1+24*rho)>F(".41853377")>F(".41852")
+        print("At z=0.8485, A/Z0 and A' scaled by 10^12:",ratio.bounds(),slope.bounds())
+        print("Uniform A/Z0 > 0.418534075, finite factor > 0.41853377")
         # uniform scalar slack for the batch and deletion inequalities and mesh estimates
         assert 1-2*d/(1-d)>=1/(1+4*d)
         assert (1+4*d)/(1-d)**2<3
@@ -1419,6 +1441,7 @@ def independent_sets():
         assert F(10**4,10**5)<F(1,4)
         assert F(10,10**5)<1
         assert 8*8==64
+        assert (F(201,500)*31/32-F(1,32)-F(30,32)*(F(1,3)+F(1,64))==F(3973,128000)>F(1,40))
         assert F(".4185")*31/32-F(1,32)-F(30,32)*(F(1,3)+F(1,64))>F(1,40)
         assert F(31,1024)*32 >= F(15,16)**2
 
@@ -1436,7 +1459,7 @@ def independent_sets():
                 price=2*(1+c[r]+v*(1-v)/c[r])/(2+c[r])
                 Z1+=price*(exp(s[r-1]-1)-exp(t-1))
             assert 2/E+ell-(3-t*t)*exp(t-1)/2>0
-            rows.append(v*(series(I(1),v)/E+ell)+(1-v)*(exp(t-1)*(1+series(1-t,v))-1/E))
+            rows.append(v*(moments(I(1),v)[0]/E+ell)+(1-v)*(exp(t-1)*(1+moments(1-t,v)[0])-1/E))
         assert all(rows[0]<a for a in rows[1:])
         val=rows[0]/Z1
         assert I(".40212234")<val<I(".40212236")
@@ -1446,71 +1469,36 @@ def independent_sets():
 
 
     def dual(z,s):
-        # Returns tangent intercept, optimal auxiliary quotient, derivative, H, lambda, slope.
         a=1-s
         v=1-z
-        b=z*(exp(v*a)-1)/v
-        m=exp(-a)-1/E
-        val=m*(1-b)+exp(-a)*b/z
-        h=log1p((b*(2-z)-v)/(2*b*v)-1,60)/z
+        k0,k1=moments(a,v)
+        b=z*k0
+        w=exp(-a)
+        m=w-1/E
+        val=m*(1-b)+w*k0
+        h=log_ratio((b*(2-z)-v)/(2*b*v))/z
         ell=m/(z+2*(exp(h*z)-1))
-        aux=b*z*exp(-v*h)
-        der=-exp(-a)*(exp(a*v)*(a*v-1)+1)/(v*v)+ell*(b*(1+2*h*exp(h*z))-1)
-        return val,aux,der,h,ell,b
-
+        gap=val-b*z*exp(-v*h)
+        der=-w*k1+ell*(b*(1+2*h*exp(h*z))-1)
+        return gap,der,val,h,ell,b
 
     def crossing():
-        left=F(".84742149")
-        right=F(".84742152")
-        z=I(left,right)
-        slo=F(".327812")
-        shi=F(".327816")
-        def gap(z,s):
-            a,b,*_=dual(z,s)
-            return a-b
-        assert gap(z,I(slo))<0 and gap(z,I(shi))>0
-        _,_,_,h,l,b=dual(z,I(slo,shi))
-        assert I("1.26")<h<I("1.275") and I(".0300")<l<I(".0302")
-        assert I(".59")<b<I(".61")
-        for u,sign in [(left,-1),(right,1)]:
-            x=I(u)
-            L,R=slo,shi
-            for _ in range(26):
-                mid=(L+R)/2
-                g=gap(x,I(mid))
-                if g<0: L=mid
-                else:
-                    assert g>0
-                    R=mid
-            assert sign*dual(x,I(L,R))[2]>0
-        # Enclose the value at the unknown saddle using the whole root rectangle.
-        # For a sharper interval bracket a smaller rectangle by the same tests.
-        left,right=F(".84742150116"), F(".84742150119")
-        Zr=I(left,right)
+        # Appendix B: a continuous zero of G crosses the two vertical faces.
+        left,right=F(".84742150116"),F(".84742150119")
+        box=I(left,right)
         sl,sr=F(".3278139472"),F(".3278139487")
-        assert gap(Zr,I(sl))<0 and gap(Zr,I(sr))>0
-        for u,sg in [(left,-1),(right,1)]:
-            x=I(u)
-            L,R=sl,sr
-            for _ in range(22):
-                mid=(L+R)/2
-                g=gap(x,I(mid))
-                if g<0: L=mid
-                else:
-                    assert g>0
-                    R=mid
-            assert sg*dual(x,I(L,R))[2]>0
-        val=dual(Zr,I(sl,sr))[0]
+        _,_,val,h,ell,b=dual(box,I(sl,sr))
+        assert I("1.26")<h<I("1.275") and I(".0300")<ell<I(".0302")
+        assert I(".59")<b<I(".61") and box<I(".85")
         assert I(".41853445")<val<I(".41853447")
+        assert dual(box,I(sl))[0]<0<dual(box,I(sr))[0]
+        for x,L,sign in [(left,F(".327813947910"),-1),(right,F(".327813947954"),1)]:
+            U=L+F(1,10**12)
+            assert sl<L<U<sr
+            assert dual(I(x),I(L))[0]<I("-1e-13")
+            assert dual(I(x),I(U))[0]>I("1e-13")
+            assert sign*dual(I(x),I(L,U))[1]>I("1e-11")
         print("Restricted mixture saddle interval scaled by 10^12:",val.bounds())
-        assert l*(1+2*h*exp(h))<I(".32")
-        assert l*(1+2*h*exp(h*I(".7")))<I(".23")
-        assert log1p(E*l*(1+2*(exp(h)-1)))<I(".5")
-        assert I("2.72")*I(".23")<I(".75")
-        assert 2*l*h*h*exp(h*I(".7"))>I(".19")
-        assert I(".35")*I(".19")>(I("2.72")*I(".32")-I(".75"))*I(".32")
-
-
 
     # Finite probability laws. Use element bits and coefficient vectors on f tables.
     def bits(B):
@@ -1917,60 +1905,50 @@ def independent_sets():
 
 
 def closed_cells():
-    """Independent lower bound using a monotone enclosure on each cell."""
+    """Optional independent diagnostic. No other suite uses its output."""
     from decimal import Decimal as D, Context, ROUND_FLOOR, ROUND_CEILING
 
-
-
-
-    # Use Decimal's correctly rounded exp and ln, with one representable step
-    # outwards. Only use context methods for rounded arithmetic in the enclosure.
+    # Widen correctly rounded exp and ln by one representable step.
     lo = Context(prec=33, rounding=ROUND_FLOOR)
     hi = Context(prec=33, rounding=ROUND_CEILING)
     one, two, price, duration = map(D, ("1", "2", ".03", "1.275"))
+
     def exp_lo(x):
         return lo.next_minus(lo.exp(x))
     def exp_hi(x):
         return hi.next_plus(hi.exp(x))
-    def delay(c, up):
-        ctx, f = (hi, exp_hi) if up else (lo, exp_lo)
-        z = ctx.ln(ctx.add(one, ctx.multiply(f(one), c)))
-        return ctx.next_plus(z) if up else ctx.next_minus(z)
-
-    def certificate(count=32768):
-        # On each closed cell use the smaller delay and larger hazard throughout.
-        # m = exact price at this chosen delay time, z = upper hazard endpoint.
-        # I = [exp(-z(1-s)) - exp(-1) - z*m]/(1-z) when z<1.
-        Z = hi.add(one, hi.multiply(hi.multiply(two, price), exp_hi(duration)))
-        low, pos = one, None
-        for i in range(count):
-            l, z = lo.divide(D(i), D(count)), hi.divide(D(i+1), D(count))
-            m = max(D(0), lo.multiply(price,lo.add(l,lo.multiply(two,
-                          lo.subtract(exp_lo(lo.multiply(duration,l)),one)))))
-            s = max(D(0), delay(m, False))
-            if z < one:
-                b = exp_lo(lo.multiply(z,lo.subtract(s,one)))
-                num = lo.subtract(lo.subtract(b,exp_hi(D(-1))),hi.multiply(z,m))
-                assert num > 0
-                I = lo.divide(num,hi.subtract(one,z))
-            else:
-                a = lo.subtract(one,delay(m, True))
-                I = lo.add(m,lo.multiply(a,lo.add(m,exp_lo(D(-1)))))
-            raw = lo.add(I,lo.multiply(price,lo.subtract(one,z)))
-            if raw < low:
-                low, pos = raw, i
-        rho, q = D("1E-8"), D("1E-6")
-        finite = lo.divide(lo.subtract(low,20*rho),hi.add(Z,24*rho))
-        paid = lo.subtract(lo.multiply(lo.multiply(1-4*q,1-q),finite),q/4)
-        target_paid = (1-4*q)*(1-q)*D(".41852")-q/4
-        assert finite>D(".41852") and paid>target_paid>D(".4185")
-        assert pos==27802 and finite>D(".418529970709")
-        print("closed cells, worst index", count, pos)
-        print("uniform lower bounds: continuous",lo.divide(low,Z),"finite",finite)
-        print("after learning (extra slack / stated gamma)",paid,target_paid)
-
-
-    certificate()
+    count = 32768
+    e, inv = exp_lo(one), exp_hi(-one)
+    # Use the smaller delay and larger hazard on each closed cell.
+    # For z < 1, I = [exp(-z(1-s)) - exp(-1) - z*m]/(1-z).
+    Z = hi.add(one, hi.multiply(hi.multiply(two, price), exp_hi(duration)))
+    low, pos = one, None
+    for i in range(count):
+        l, z = lo.divide(D(i), D(count)), hi.divide(D(i+1), D(count))
+        m = max(D(0), lo.multiply(price,lo.add(l,lo.multiply(two,
+                      lo.subtract(exp_lo(lo.multiply(duration,l)),one)))))
+        if z < one:
+            s = max(D(0),lo.next_minus(lo.ln(lo.add(one,lo.multiply(e,m)))))
+            b = exp_lo(lo.multiply(z,lo.subtract(s,one)))
+            num = lo.subtract(lo.subtract(b,inv),hi.multiply(z,m))
+            assert num > 0
+            I = lo.divide(num,hi.subtract(one,z))
+        else:
+            s = hi.next_plus(hi.ln(hi.add(one,hi.multiply(exp_hi(one),m))))
+            a = lo.subtract(one,s)
+            I = lo.add(m,lo.multiply(a,lo.add(m,exp_lo(-one))))
+        raw = lo.add(I,lo.multiply(price,lo.subtract(one,z)))
+        if raw < low:
+            low, pos = raw, i
+    rho, q = D("1E-8"), D("1E-6")
+    finite = lo.divide(lo.subtract(low,20*rho),hi.add(Z,24*rho))
+    paid = lo.subtract(lo.multiply(lo.multiply(1-4*q,1-q),finite),q/4)
+    target_paid = (1-4*q)*(1-q)*D(".41852")-q/4
+    assert finite>D(".41852") and paid>target_paid>D(".4185")
+    assert pos==27802 and finite>D(".418529970709")
+    print("closed cells, worst index", count, pos)
+    print("uniform lower bounds: continuous",lo.divide(low,Z),"finite",finite)
+    print("after learning (extra slack / stated gamma)",paid,target_paid)
 
 
 def action_spaces():
@@ -2245,11 +2223,17 @@ def action_spaces():
     print("PASS private-prefix checks",nchecks)
 
 if __name__ == "__main__":
+    from argparse import ArgumentParser
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--decimal", action="store_true", help="add the closed-cell check")
+    options = parser.parse_args()
     print("Monotone rewards")
     monotone()
     print("General rewards on independent sets")
     independent_sets()
-    closed_cells()
     print("Action spaces and lower bounds")
     action_spaces()
+    if options.decimal:
+        print("Optional Decimal diagnostic")
+        closed_cells()
     print("PASS All numerical enclosures and finite examples")
